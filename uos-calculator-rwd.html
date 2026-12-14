@@ -49,13 +49,7 @@ body{transition:background .35s;}
 .ps-btn.on{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-dark));box-shadow:var(--shadow-md);}
 .ps-btn.on .ps-name{color:rgba(255,255,255,0.85);}
 .ps-btn:not(.on):hover{background:var(--brand-bg);}
-/* UOT · 美國國旗風（紅白條紋底 + 藍底白星角） */
-.ps-btn[data-prod="UOT"]{position:relative;overflow:hidden;}
-.ps-btn[data-prod="UOT"] .ps-code,.ps-btn[data-prod="UOT"] .ps-name{position:relative;z-index:2;}
-.ps-btn[data-prod="UOT"]::before{content:"";position:absolute;inset:0;z-index:0;opacity:.13;background:repeating-linear-gradient(180deg,#B22234 0 4px,#fff 4px 8px);}
-.ps-btn[data-prod="UOT"]::after{content:"";position:absolute;z-index:1;top:0;left:0;width:46%;height:52%;border-radius:13px 0 10px 0;opacity:.22;background:radial-gradient(circle at 3px 3px,rgba(255,255,255,.95) .8px,transparent 1.4px) 0 0/7px 7px,#3C3B6E;}
-.ps-btn[data-prod="UOT"].on::before{opacity:.22;}
-.ps-btn[data-prod="UOT"].on::after{opacity:.55;}
+.ps-btn .ps-flag{font-size:15px;line-height:1;margin-right:5px;}
 @media print{.prod-switch{display:none!important;}}
 body{
   font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;
@@ -298,8 +292,8 @@ table.pa-proj tr.ms td{background:var(--brand-bg);color:var(--brand-dark);font-w
 <div class="page">
 
   <div class="prod-switch">
-    <button class="ps-btn on" data-prod="UOS" onclick="setProduct('UOS')"><span class="ps-code">UOS</span><span class="ps-name">台幣 · 一般</span></button>
-    <button class="ps-btn" data-prod="UOT" onclick="setProduct('UOT')"><span class="ps-code">UOT</span><span class="ps-name">🇺🇸 外幣 · 美元</span></button>
+    <button class="ps-btn on" data-prod="UOS" onclick="setProduct('UOS')"><span class="ps-code"><span class="ps-flag">🇹🇼</span>UOS</span><span class="ps-name">台幣 · 一般</span></button>
+    <button class="ps-btn" data-prod="UOT" onclick="setProduct('UOT')"><span class="ps-code"><span class="ps-flag">🇺🇸</span>UOT</span><span class="ps-name">外幣 · 一般</span></button>
   </div>
 
   <header>
