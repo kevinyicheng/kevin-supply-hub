@@ -472,12 +472,30 @@
     }
     footer span { color: var(--brand); }
 
+    /* ── 晶片四軸導覽 ── */
+    .chips { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:760px; margin:0 auto; padding:0 0 4px; }
+    .chip { display:inline-flex; align-items:center; gap:9px; padding:11px 20px 11px 14px; border-radius:99px; cursor:pointer;
+      background:var(--surface); border:1.5px solid var(--border); color:var(--text-sub);
+      font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:14px; transition:all .25s cubic-bezier(.4,0,.2,1); box-shadow:var(--shadow); }
+    .chip svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    .chip:not(.on):hover { border-color:var(--ax); color:var(--ax); transform:translateY(-2px); }
+    .chip.on { background:linear-gradient(135deg,var(--ax),var(--ax-d)); border-color:transparent; color:#fff; transform:translateY(-2px); box-shadow:0 8px 22px color-mix(in srgb,var(--ax) 38%,transparent); }
+    .axis { display:none; animation:fade .45s ease; margin-top:30px; }
+    .axis.active { display:block; }
+    @keyframes fade { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+    .axis-head { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+    .axis-head .ah-label { font-family:'Montserrat',sans-serif; font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--text-sub); white-space:nowrap; }
+    .axis-head .ah-line { flex:1; height:1px; background:var(--border); }
+
     /* ── Mobile ── */
     @media (max-width: 600px) {
       .wrapper { padding: 32px 16px 0; }
       .cards { grid-template-columns: 1fr; }
       .card { border-radius: 14px; padding: 20px; }
       .install-card { border-radius: 14px; }
+      .chips { gap:8px; }
+      .chip { font-size:13px; padding:10px 16px 10px 12px; }
+      .axis-head .ah-label { font-size:10px; letter-spacing:.12em; }
     }
   </style>
 </head>
@@ -562,12 +580,17 @@
       </div>
     </div>
 
-    <!-- ── 保單規劃 ── -->
-    <section class="section">
-      <div class="section-header">
-        <span class="section-label">保單規劃</span>
-        <div class="section-line"></div>
-      </div>
+    <!-- ── 晶片四軸導覽 ── -->
+    <div class="chips" id="switch">
+      <button class="chip on" data-ax="insurance" style="--ax:#7C3AED;--ax-d:#6D28D9" onclick="go('insurance')"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>保費計算機</button>
+      <button class="chip" data-ax="property" style="--ax:#1E88D2;--ax-d:#1565C0" onclick="go('property')"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>房產活化</button>
+      <button class="chip" data-ax="office" style="--ax:#F59E0B;--ax-d:#D97706" onclick="go('office')"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>辦公效率</button>
+      <button class="chip" data-ax="finance" style="--ax:#10B981;--ax-d:#059669" onclick="go('finance')"><svg viewBox="0 0 24 24" fill="none"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>理財計算工具</button>
+    </div>
+
+    <!-- 保費計算機 -->
+    <section class="axis active" id="ax-insurance">
+      <div class="axis-head"><span class="ah-label">保費計算機 · 保險客戶試算</span><div class="ah-line"></div></div>
       <div class="cards">
 
         <a class="card" href="uos-calculator-rwd.html" style="--card-accent:#1D4ED8">
@@ -661,18 +684,13 @@
           </div>
         </a>
 
-        <a class="card" href="https://kevinyicheng.github.io/fq-calc/" target="_blank" rel="noopener" style="--card-accent:#6366F1">
-          <div class="card-icon" style="background:rgba(99,102,241,0.08)">
-            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          </div>
-          <div class="card-tag">理財計算工具</div>
-          <h2>DSP5 · 科技基金 · 房貸槓桿</h2>
-          <p>DSP5 計算機、美國科技基金長期試算、房貸槓桿投資計算機</p>
-          <div class="card-footer">
-            <span class="card-date">更新 115/05/07</span>
-            <span class="card-arrow">→</span>
-          </div>
-        </a>
+      </div>
+    </section>
+
+    <!-- 房產活化 -->
+    <section class="axis" id="ax-property">
+      <div class="axis-head"><span class="ah-label">房產活化 · 資產／現金流規劃</span><div class="ah-line"></div></div>
+      <div class="cards">
 
         <a class="card" href="mortgage-insurance-calc.html" style="--card-accent:#1E88D2">
           <div class="card-icon" style="background:rgba(30,136,210,0.08)">
@@ -690,12 +708,9 @@
       </div>
     </section>
 
-    <!-- ── 辦公效率 ── -->
-    <section class="section">
-      <div class="section-header">
-        <span class="section-label">辦公效率</span>
-        <div class="section-line"></div>
-      </div>
+    <!-- 辦公效率 -->
+    <section class="axis" id="ax-office">
+      <div class="axis-head"><span class="ah-label">辦公效率 · 內部作業工具</span><div class="ah-line"></div></div>
       <div class="cards">
 
         <a class="card" href="javascript:void(0)" onclick="openWithPassword(event,'https://kevinyicheng.github.io/pdf-unlock/')" style="--card-accent:#F59E0B">
@@ -733,6 +748,27 @@
           <p>通訊處活動申請公文一鍵套版——表演競賽／會議／教育訓練／康樂多類型，含安全評估、AML 查詢與費用明細欄位，列印時自動隱藏表單、只輸出 A4 公文。</p>
           <div class="card-footer">
             <span class="card-date">更新 115/11/16</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- 理財計算工具 -->
+    <section class="axis" id="ax-finance">
+      <div class="axis-head"><span class="ah-label">理財計算工具 · 投資現金流試算</span><div class="ah-line"></div></div>
+      <div class="cards">
+
+        <a class="card" href="https://kevinyicheng.github.io/fq-calc/" target="_blank" rel="noopener" style="--card-accent:#10B981">
+          <div class="card-icon" style="background:rgba(16,185,129,0.08)">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div class="card-tag">理財計算工具</div>
+          <h2>DSP5 · 科技基金 · 房貸槓桿</h2>
+          <p>DSP5 計算機、美國科技基金長期試算、房貸槓桿投資計算機</p>
+          <div class="card-footer">
+            <span class="card-date">更新 115/05/07</span>
             <span class="card-arrow">→</span>
           </div>
         </a>
@@ -806,6 +842,12 @@
     if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone){
       const c = document.getElementById("installCard");
       if (c) c.style.display = "none";
+    }
+
+    // 晶片四軸切換
+    function go(ax){
+      document.querySelectorAll('.chip').forEach(function(b){ b.classList.toggle('on', b.dataset.ax===ax); });
+      document.querySelectorAll('.axis').forEach(function(s){ s.classList.toggle('active', s.id==='ax-'+ax); });
     }
 
     // Password gate
