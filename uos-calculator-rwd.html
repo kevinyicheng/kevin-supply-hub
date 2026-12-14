@@ -96,6 +96,10 @@ header{margin-bottom:20px;}
 .money-wrap{position:relative;}
 .money-wrap .cur{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--tx-muted);pointer-events:none;}
 .money-wrap .money-input{padding-left:42px;}
+.fx-row{display:flex;align-items:center;gap:10px;}
+.fx-pre,.fx-suf{font-size:14px;font-weight:700;color:var(--tx-sub);white-space:nowrap;}
+.fx-input{text-align:center;padding-left:16px!important;}
+.hero-fx{font-size:13px;font-weight:700;color:var(--tx-sub);margin-top:3px;}
 
 /* ── Slider ── */
 .slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
@@ -335,6 +339,11 @@ table.pa-proj tr.ms td{background:var(--brand-bg);color:var(--brand-dark);font-w
       </div>
     </div>
 
+    <div class="field" id="fxField" style="display:none;">
+      <div class="field-label">參考匯率 <span class="hint" id="fx-hint">載入即時匯率中…</span></div>
+      <div class="fx-row"><span class="fx-pre">1 US$ =</span><input class="money-input fx-input" id="fx" type="text" inputmode="decimal" value="32" oninput="onFx()"><span class="fx-suf">TWD</span></div>
+    </div>
+
     <div class="field">
       <div class="field-label">基本保額 <span class="hint" id="face-hint">—</span></div>
       <div class="money-wrap">
@@ -441,9 +450,10 @@ function fundAnnualRate(code){return fundMonthlyRate(code)*12;}                 
 var VU15={A:{31:1.60,41:1.40,51:1.20,61:1.10,71:1.02,91:1.00},
           B:{31:0.60,41:0.40,51:0.20,61:0.10,71:0.02,91:0.00}};
 
-var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,vu15:0,
+var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,vu15:0,fx:32,
            alloc:[{code:'DSP5',pct:100},{code:'',pct:0},{code:'',pct:0}],
            mode:'payout',fundDate:'',faceTouched:false,touched:false};
+function fmtTWD(n){return Math.round(n).toLocaleString('zh-TW');}  // 台幣換算一律整數
 
 /* 加權配息率；picks=有效配置 */
 function blended(){
@@ -604,6 +614,10 @@ function render(){
   var modeTxt=payout?'配息領出':'配息再投入';
   var vu15On=!!(+state.vu15);
   var vu15Txt=vu15On?'<span class="chip">VU15 自動調整</span>':'';
+  var isForex=P_().cur!=='NT$';
+  var bigUSD=payout?P.firstMonthly:P.invest;
+  var heroFx=isForex?'<div class="hero-fx">≈ NT$ '+fmtTWD(bigUSD*state.fx)+'（匯率 '+state.fx+'）</div>':'';
+  var premUnit=isForex?'≈ NT$ '+fmtTWD(state.prem*state.fx):'保單計價 '+P_().curName;
 
   var body='',head='',heroBig='',heroLabel='',note='';
   if(payout){
@@ -630,9 +644,9 @@ function render(){
     '<div class="hero">'+
       '<div class="hero-who"><span class="chip">'+typeName+'</span><span class="chip">'+gName+' · '+state.age+' 歲</span><span class="chip">'+modeTxt+'</span><span class="chip">加權配息率 '+yldTxt+'</span>'+vu15Txt+'</div>'+
       '<div class="hero-label">'+heroLabel+'</div>'+
-      '<div class="hero-big">'+heroBig+'</div>'+
+      '<div class="hero-big">'+heroBig+'</div>'+heroFx+
       '<div class="fee-grid">'+
-        '<div class="fee-card"><div class="fc-label">躉繳保費</div><div class="fc-val">'+fmt(state.prem)+'</div><div class="fc-unit">保單計價 '+P_().curName+'</div></div>'+
+        '<div class="fee-card"><div class="fc-label">躉繳保費</div><div class="fc-val">'+fmt(state.prem)+'</div><div class="fc-unit">'+premUnit+'</div></div>'+
         '<div class="fee-card"><div class="fc-label">保費費用</div><div class="fc-val">'+fmt(P.feeAmt)+'</div><div class="fc-unit">費率 '+(feeRate(state.prem)*100)+'%</div></div>'+
         '<div class="fee-card hl"><div class="fc-label">用於投資金額</div><div class="fc-val">'+fmt(P.invest)+'</div><div class="fc-unit">保費 − 費用</div></div>'+
         '<div class="fee-card"><div class="fc-label">基本保額</div><div class="fc-val">'+fmt(state.face)+'</div><div class="fc-unit">首年身故保障</div></div>'+
@@ -745,6 +759,7 @@ function setProduct(p){
   document.getElementById('cur-prem').textContent=P.cur;
   document.getElementById('cur-face').textContent=P.cur;
   document.getElementById('prem-hint').textContent=P.limitHint;
+  document.getElementById('fxField').style.display=(P.cur!=='NT$')?'block':'none';
   var wm=document.getElementById('wm-name');if(wm)wm.textContent=p;
   state.prem=P.defPrem;document.getElementById('prem').value=P.defPrem;
   state.faceTouched=false;
@@ -772,9 +787,21 @@ function fetchFundData(){
   }).catch(function(){/* 撈取失敗則沿用後備快照 */});
 }
 
+/* ===== 即時匯率（USD→TWD，同 mortgage；可手動覆蓋）===== */
+function onFx(){var v=parseFloat(document.getElementById('fx').value.replace(/[^\d.]/g,''))||0;state.fx=v||state.fx;render();}
+function fetchFxRate(){
+  fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
+    var rate=Math.round(j.rates.TWD*100)/100;
+    state.fx=rate;document.getElementById('fx').value=rate;
+    document.getElementById('fx-hint').textContent='當日參考匯率 1 USD ≈ '+rate+' TWD（'+new Date().toLocaleDateString('zh-TW')+'，每日更新，可手動調整）';
+    render();
+  }).catch(function(){document.getElementById('fx-hint').textContent='匯率載入失敗，請手動輸入（例：32）';});
+}
+
 /* init */
 buildSlots();
 fetchFundData();
+fetchFxRate();
 render();
 </script>
 </body>
