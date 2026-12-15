@@ -741,8 +741,8 @@ function render(){
     var b=faceBounds(state.type,state.age,state.prem);
     var fin=document.getElementById('face');
     if(!state.faceTouched){
-      // 未手動 → 帶入上限
-      state.face=b[1];state.faceCalc=b[1];fin.value=fmt(b[1]);
+      // 未手動 → 帶入最低（投資效率最高、保險成本最低）
+      state.face=b[0];state.faceCalc=b[0];fin.value=fmt(b[0]);
       document.getElementById('face-hint').textContent='可選 '+fmt(b[0])+' ~ '+fmt(b[1]);
     }else{
       // 已手動 → 不覆寫輸入框（讓使用者自由輸入），僅夾出計算值
