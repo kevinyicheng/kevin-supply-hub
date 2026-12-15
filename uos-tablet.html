@@ -264,8 +264,9 @@ table.proj tbody td{padding:9px 8px;text-align:right;border-top:1px solid var(--
 table.proj tbody td:first-child,table.proj tbody td:nth-child(2){text-align:center;color:var(--tx-sub);font-weight:700;}
 table.proj tbody tr:nth-child(even){background:color-mix(in srgb,var(--brand-bg) 32%,#fff);}
 table.proj tbody tr.milestone{background:var(--brand-bg);}
-table.proj tbody tr.milestone td{color:var(--brand-dark);font-weight:800;}
-table.proj tbody tr.lapse td{background:#FFF1F2;color:var(--red);font-weight:800;}
+table.proj tbody tr.milestone td{color:var(--brand-dark);}
+table.proj tbody tr.lapse td{background:#FFF1F2;color:var(--red);}
+.yr-sub{font-size:.8em;color:var(--tx-muted);font-weight:600;margin-left:2px;}
 .col-sv{color:var(--green)!important;}
 
 /* ── Print button ── */
@@ -757,10 +758,10 @@ function render(){
 
   var body='',head='',heroBig='',heroLabel='',note='';
   if(payout){
-    head='<th>保險<br>年度</th><th>保險<br>年齡</th><th>年度<br>保險成本</th><th>年度<br>配息</th><th>累計<br>領回</th><th>年度末<br>帳戶價值</th><th>年度末<br>身故</th><th>年度末<br>解約金</th>';
+    head='<th>保險<br>年度</th><th>保險<br>年齡</th><th>年度<br>保險成本</th><th>月配息<br>（年累計）</th><th>累計<br>領回</th><th>年度末<br>帳戶價值</th><th>年度末<br>身故</th><th>年度末<br>解約金</th>';
     P.rows.forEach(function(row){
       var cls=row.lapse?'lapse':(isMs(row.age)?'milestone':'');
-      body+='<tr class="'+cls+'"><td>'+row.y+'</td><td>'+row.age+'</td><td>'+fmt(row.coi)+'</td><td class="col-sv">'+fmt(row.pay)+'</td><td class="col-sv">'+fmt(row.cum)+'</td><td>'+fmt(row.acct)+'</td><td>'+fmt(row.db)+'</td><td>'+fmt(row.sv)+'</td></tr>';
+      body+='<tr class="'+cls+'"><td>'+row.y+'</td><td>'+row.age+'</td><td>'+fmt(row.coi)+'</td><td class="col-sv">'+fmt(row.pay/12)+'<span class="yr-sub">（年 '+fmt(row.pay)+'）</span></td><td class="col-sv">'+fmt(row.cum)+'</td><td>'+fmt(row.acct)+'</td><td>'+fmt(row.db)+'</td><td>'+fmt(row.sv)+'</td></tr>';
     });
     if(bl.hasPayout){heroLabel='首年預估月配息';heroBig='<span class="cur">'+P_().cur+'</span>'+fmt(P.firstMonthly);}
     else{heroLabel='用於投資金額';heroBig='<span class="cur">'+P_().cur+'</span>'+fmt(P.invest);}
