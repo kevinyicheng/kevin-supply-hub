@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>富邦真鑫富變額壽險試算 · UOS（台幣）</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#F7F9FC;
+  --surface:#FFFFFF;
+  --border:rgba(15,40,71,0.09);
+  --border-hover:rgba(15,40,71,0.2);
+  --tx-main:#0F2847;
+  --tx-sub:#475569;
+  --tx-muted:#94A3B8;
+
+  /* 深藍寶藍 */
+  --brand-dark:#0F2847;
+  --brand:#1D4ED8;
+  --brand-light:#60A5FA;
+  --brand-bg:#EEF4FF;
+
+  --green:#059669;
+  --red:#E11D48;
+
+  --shadow-sm:0 2px 4px rgba(15,40,71,0.05);
+  --shadow-md:0 4px 16px rgba(15,40,71,0.09),0 2px 4px rgba(15,40,71,0.05);
+  --shadow-lg:0 12px 36px rgba(15,40,71,0.16),0 4px 12px rgba(15,40,71,0.07);
+}
+/* UOT 外幣 · 深青主題 */
+body[data-product="UOT"]{
+  --bg:#F4FBFA;
+  --brand-dark:#134E4A;--brand:#0D9488;--brand-light:#5EEAD4;--brand-bg:#ECFDF8;
+  --border:rgba(19,78,74,0.1);--border-hover:rgba(19,78,74,0.22);
+  --tx-main:#103C39;--tx-sub:#43615D;--tx-muted:#8FA8A4;
+  --shadow-md:0 4px 16px rgba(13,148,136,0.1),0 2px 4px rgba(13,148,136,0.05);
+  --shadow-lg:0 12px 36px rgba(13,148,136,0.16),0 4px 12px rgba(13,148,136,0.07);
+}
+html{font-size:15px;background:var(--bg);transition:background .35s;}
+body{transition:background .35s;}
+
+/* 商品切換 */
+.prod-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:6px;box-shadow:var(--shadow-sm);}
+.ps-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 8px;border-radius:13px;cursor:pointer;border:none;background:transparent;font-weight:800;color:var(--tx-sub);transition:all .25s;}
+.ps-btn .ps-code{font-family:'Montserrat',sans-serif;font-size:17px;font-weight:900;letter-spacing:-.02em;}
+.ps-btn .ps-name{font-size:10.5px;font-weight:600;color:var(--tx-muted);}
+.ps-btn.on{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-dark));box-shadow:var(--shadow-md);}
+.ps-btn.on .ps-name{color:rgba(255,255,255,0.85);}
+.ps-btn:not(.on):hover{background:var(--brand-bg);}
+.ps-btn .ps-flag{font-size:15px;line-height:1;margin-right:5px;}
+@media print{.prod-switch{display:none!important;}}
+body{
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;
+  color:var(--tx-main);height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(900px 540px at 112% -8%,color-mix(in srgb,var(--brand-light) 26%,transparent),transparent 58%),
+    radial-gradient(820px 560px at -12% 112%,color-mix(in srgb,var(--brand) 16%,transparent),transparent 55%),
+    linear-gradient(160deg,#0C1320,#14233A 55%,#0E1A2C);
+  transition:background .4s;
+}
+
+/* ── Deck 翻頁佈局 ── */
+.page{width:100%;height:100vh;max-width:none;margin:0;padding:0;position:relative;z-index:1;display:flex;flex-direction:column;}
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:12px 16px 10px 58px;}
+.topbar .prod-switch{margin-bottom:0;flex:0 0 220px;background:rgba(255,255,255,.1);border-color:transparent;box-shadow:none;backdrop-filter:blur(8px);}
+.topbar .prod-switch .ps-btn{color:rgba(255,255,255,.7);}
+.topbar .prod-switch .ps-btn .ps-name{color:rgba(255,255,255,.5);}
+.topbar .prod-switch .ps-btn.on{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-dark));}
+.topbar .prod-switch .ps-btn.on .ps-name{color:rgba(255,255,255,.85);}
+.ks-back{font-size:0!important;gap:0!important;padding:6px!important;top:12px!important;left:14px!important;background:rgba(255,255,255,.9)!important;}
+.ks-back img{width:28px!important;height:28px!important;}
+.topbar .head-txt{flex:1;min-width:0;}
+.hero-title{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1;color:#fff;margin-bottom:2px;}
+.subtitle{font-size:11px;font-weight:500;color:rgba(255,255,255,.6);line-height:1.4;}
+.badge{flex:0 0 auto;padding:5px 13px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);white-space:nowrap;}
+
+.deck{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;}
+.deck::-webkit-scrollbar{display:none;}
+.slide{flex:0 0 100%;scroll-snap-align:center;height:100%;padding:0;display:flex;}
+.slide .card{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;overflow-y:auto;min-height:0;border-radius:0;border:none;box-shadow:none;padding:34px 48px 90px;}
+.slide .section-label{font-size:14px;margin-bottom:22px;}
+/* 滿版頁內容置中收斂（避免超寬平板內容拉太開）*/
+.slide .card>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto;}
+.slide .card .field{margin-bottom:22px;}
+
+/* 導覽列：浮動膠囊（箭頭 + 點點）*/
+.nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:18px;padding:8px 10px;border-radius:999px;background:rgba(15,25,42,.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.28);}
+.navbtn{width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.navbtn:hover{background:rgba(255,255,255,.26);}
+.navbtn:disabled{opacity:.3;cursor:default;}
+.dots{display:flex;gap:9px;align-items:center;}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:all .25s;}
+.dot.on{background:#fff;width:26px;border-radius:999px;}
+@media print{.topbar,.nav{display:none!important;}}
+
+/* 報表卡（第四頁）：hero 黏頂 + 整卡可滑 */
+.report-card{padding:0!important;overflow:hidden!important;}
+.slide .report-card>*{max-width:none;}
+.report-card .rpt-head>*,.report-card .rpt-scroll>*{max-width:960px;margin-left:auto;margin-right:auto;}
+.report-card .results{flex:1;min-height:0;overflow-y:auto;padding:0;display:none;}
+.report-card .results.on{display:block;}
+.report-card #empty{flex:1;display:flex;}
+.report-card .results.on + #empty{display:none!important;}
+.rpt-head{position:sticky;top:0;z-index:3;background:var(--surface);padding:18px 24px;border-bottom:1px solid var(--border);}
+.rpt-scroll{padding:16px 24px 96px;}
+.rpt-topgrid{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:10px;}
+.rpt-yld{font-size:12px;font-weight:700;color:var(--brand);margin-top:6px;}
+.report-card .hero{background:none;box-shadow:none;border:none;border-radius:0;padding:0;margin:0;overflow:visible;}
+.report-card .hero::before{display:none;}
+.report-card .table-wrap{max-height:none;overflow:visible;}
+.report-card .hero-big{font-size:28px;}
+.report-card .hero-label{font-size:11px;margin-bottom:2px;}
+.report-card .hero-fx{font-size:12px;margin-top:3px;}
+.report-card .hero-who{margin-bottom:8px;}
+.report-card .rpt-yld{margin-top:4px;}
+.report-card .fee-grid{margin-top:0;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+.report-card .fee-card{padding:8px 10px;}
+.report-card .fee-card .fc-label{font-size:10px;margin-bottom:2px;}
+.report-card .fee-card .fc-val{font-size:15px;}
+.report-card .fee-card .fc-unit{font-size:9px;margin-top:1px;}
+.rpt-head{padding:12px 18px;}
+.report-card .proj-note{font-size:10px;line-height:1.45;margin-bottom:8px;}
+.report-card .proj-head{margin-bottom:6px;}
+.report-card .disclaimer{margin-top:14px;}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px 18px;box-shadow:var(--shadow-md);}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.field{margin-bottom:16px;}
+.field .seg{margin-bottom:0;}
+.fund-src{font-size:10.5px;color:var(--tx-muted);font-weight:600;line-height:1.6;margin-top:8px;}
+.fund-src a{color:var(--brand);font-weight:700;text-decoration:none;border-bottom:1px solid currentColor;}
+
+/* ── Segmented switch ── */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
+.seg-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:14px 10px;border:2px solid var(--border);border-radius:16px;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);background:color-mix(in srgb,var(--brand-bg) 40%,#fff);font-size:16px;font-weight:800;color:var(--tx-sub);}
+.seg-btn .seg-sub{font-size:11px;font-weight:600;color:var(--tx-muted);letter-spacing:.02em;}
+.seg-btn:hover{border-color:var(--border-hover);}
+.seg-btn.on{border-color:var(--brand);background:var(--brand-bg);color:var(--brand);box-shadow:var(--shadow-md);}
+.seg-btn.on .seg-sub{color:var(--brand);}
+
+/* ── Field ── */
+.field{margin-bottom:22px;}
+.field-label{font-size:13px;font-weight:700;color:var(--tx-main);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.field-label .hint{font-size:11px;font-weight:600;color:var(--tx-muted);}
+.date-row{display:flex;gap:10px;}
+.date-row input,.money-input{background:color-mix(in srgb,var(--brand-bg) 55%,#fff);border:1px solid var(--border);border-radius:14px;color:var(--tx-main);font-size:15px;font-weight:600;padding:14px 16px;outline:none;transition:all .2s;width:100%;font-family:'Montserrat',sans-serif;text-align:center;}
+.date-row input:focus,.money-input:focus{border-color:var(--brand-light);background:#fff;box-shadow:0 0 0 4px var(--brand-bg);}
+.date-row input::placeholder,.money-input::placeholder{color:var(--tx-muted);font-weight:400;}
+.date-row input{flex:1 1 0;width:auto;min-width:0;}
+.date-row input.yr{flex:1.8;text-align:left;}
+.money-input{text-align:left;}
+#age-tag{display:none;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:700;color:var(--brand);padding:8px 14px;background:var(--brand-bg);border-radius:10px;width:fit-content;border:1px solid color-mix(in srgb,var(--brand) 15%,transparent);}
+#age-tag.on{display:flex;}
+#age-tag.warn{color:var(--red);background:#FFF1F2;border-color:rgba(225,29,72,.2);}
+.money-input.invalid{border-color:var(--red)!important;background:#FFF1F2!important;color:var(--red);}
+.money-input.invalid:focus{box-shadow:0 0 0 4px rgba(225,29,72,.12)!important;}
+.money-wrap{position:relative;}
+.money-wrap .cur{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--tx-muted);pointer-events:none;}
+.money-wrap .money-input{padding-left:42px;}
+.fx-row{display:flex;align-items:center;gap:10px;}
+.fx-pre,.fx-suf{font-size:14px;font-weight:700;color:var(--tx-sub);white-space:nowrap;}
+.fx-input{text-align:center;padding-left:16px!important;}
+.hero-fx{font-size:13px;font-weight:700;color:var(--tx-sub);margin-top:3px;}
+
+/* ── Slider ── */
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+.slider-val{font-family:'Montserrat',sans-serif;font-size:34px;font-weight:900;letter-spacing:-.03em;color:var(--brand-dark);}
+.slider-val.neg{color:var(--red);}
+input[type=range]{width:100%;height:8px;appearance:none;-webkit-appearance:none;border-radius:999px;outline:none;cursor:pointer;background:linear-gradient(to right,var(--brand) 0%,var(--brand) var(--pct,75%),color-mix(in srgb,var(--brand-light) 35%,#fff) var(--pct,75%));}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;cursor:grab;border:1px solid color-mix(in srgb,var(--brand) 10%,transparent);box-shadow:0 2px 8px color-mix(in srgb,var(--brand) 20%,transparent),0 0 0 4px var(--surface),0 0 0 6px var(--brand-bg);transition:transform .2s;}
+input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.1);}
+.slider-ticks{display:flex;justify-content:space-between;margin-top:12px;padding:0 2px;}
+.slider-tick{font-size:11px;color:var(--tx-muted);font-weight:600;}
+
+/* ── Fund allocation ── */
+.alloc-sum{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--brand-bg);color:var(--tx-muted);}
+.alloc-sum.good{color:var(--green);background:#ECFDF5;}
+.alloc-sum.bad{color:var(--red);background:#FFF1F2;}
+.fund-slot{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.fund-sel{flex:1;min-width:0;background:color-mix(in srgb,var(--brand-bg) 55%,#fff);border:1px solid var(--border);border-radius:12px;color:var(--tx-main);font-size:13px;font-weight:600;padding:12px 12px;outline:none;transition:all .2s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.fund-sel:focus{border-color:var(--brand-light);background-color:#fff;box-shadow:0 0 0 4px var(--brand-bg);}
+.fund-pct-wrap{display:flex;align-items:center;gap:3px;background:color-mix(in srgb,var(--brand-bg) 55%,#fff);border:1px solid var(--border);border-radius:12px;padding:0 12px 0 0;transition:all .2s;}
+.fund-pct-wrap:focus-within{border-color:var(--brand-light);background:#fff;box-shadow:0 0 0 4px var(--brand-bg);}
+.fund-pct{width:52px;text-align:center;background:transparent;border:none;outline:none;color:var(--tx-main);font-size:15px;font-weight:800;padding:12px 4px;font-family:'Montserrat',sans-serif;}
+.fund-pct-wrap .pcs{font-size:13px;font-weight:700;color:var(--tx-muted);}
+.fund-slot.off .fund-pct-wrap{opacity:.4;pointer-events:none;}
+.alloc-rates{font-size:11px;color:var(--tx-muted);font-weight:600;line-height:1.6;margin-top:4px;}
+.alloc-rates b{color:var(--brand);}
+.alloc-err{display:none;margin-top:8px;font-size:12px;font-weight:600;color:var(--red);}
+.alloc-err.on{display:block;}
+
+/* ── Info link ── */
+.info-link{font-size:11px;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--brand) 35%,transparent);padding-bottom:1px;white-space:nowrap;}
+.info-link:hover{color:var(--brand-dark);}
+
+/* ── Modal ── */
+.modal-mask{display:none;position:fixed;inset:0;z-index:9998;background:rgba(15,40,71,0.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:20px;}
+.modal-mask.on{display:flex;animation:fadeIn .2s ease;}
+.modal{background:var(--surface);border-radius:22px;max-width:440px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);padding:26px;position:relative;}
+.modal-x{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;border:none;background:var(--brand-bg);color:var(--brand-dark);font-size:16px;font-weight:800;cursor:pointer;line-height:1;}
+.modal h3{font-size:18px;font-weight:900;color:var(--brand-dark);margin-bottom:4px;letter-spacing:-.02em;}
+.modal .msub{font-size:12px;color:var(--tx-muted);font-weight:600;margin-bottom:16px;}
+.modal .mrule{font-size:13px;color:var(--tx-sub);font-weight:600;line-height:1.7;background:var(--brand-bg);border-radius:12px;padding:12px 14px;margin-bottom:16px;}
+.modal .mrule b{color:var(--brand-dark);}
+table.vtab{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;}
+table.vtab th,table.vtab td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--border);font-family:'Montserrat',sans-serif;font-weight:700;}
+table.vtab thead th{background:var(--brand-dark);color:#fff;font-size:12px;}
+table.vtab thead th:first-child,table.vtab tbody td:first-child{text-align:left;color:var(--tx-sub);}
+table.vtab tbody tr:nth-child(even){background:color-mix(in srgb,var(--brand-bg) 32%,#fff);}
+.modal .mnote{font-size:11.5px;color:var(--tx-muted);font-weight:500;line-height:1.75;}
+.modal .mnote b{color:var(--tx-sub);}
+
+#err{display:none;margin-top:4px;font-size:13px;font-weight:600;color:var(--red);text-align:center;background:#FFF1F2;padding:10px;border-radius:10px;}
+#err.on{display:block;}
+
+/* ── Results ── */
+.results{display:none;}
+.results.on{display:block;animation:fadeUp .5s cubic-bezier(.4,0,.2,1) forwards;}
+
+/* ── Hero ── */
+.hero{background:var(--surface);border-radius:24px;padding:28px;margin-bottom:16px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;border:1px solid var(--border);}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--brand-light),var(--brand),var(--brand-dark));}
+.hero-who{font-size:13px;font-weight:700;color:var(--tx-sub);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;}
+.hero-who .chip{background:var(--brand-bg);color:var(--brand-dark);border:1px solid color-mix(in srgb,var(--brand) 15%,transparent);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;}
+.hero-label{font-size:12px;font-weight:700;color:var(--tx-muted);margin-bottom:4px;}
+.hero-big{font-size:46px;font-weight:900;letter-spacing:-.04em;line-height:1.1;background:linear-gradient(to right,var(--brand-dark),var(--brand));-webkit-background-clip:text;color:transparent;}
+.hero-big .cur{font-size:22px;font-weight:700;margin-right:4px;color:var(--brand);}
+
+/* ── Fee grid ── */
+.fee-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px;}
+.fee-card{background:color-mix(in srgb,var(--brand-bg) 55%,#fff);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.fee-card .fc-label{font-size:11px;font-weight:700;color:var(--tx-muted);margin-bottom:6px;}
+.fee-card .fc-val{font-size:18px;font-weight:800;color:var(--brand-dark);font-family:'Montserrat',sans-serif;}
+.fee-card .fc-unit{font-size:10px;font-weight:600;color:var(--tx-muted);margin-top:2px;}
+.fee-card.hl{background:linear-gradient(135deg,var(--brand-bg),color-mix(in srgb,var(--brand-light) 20%,#fff));border-color:color-mix(in srgb,var(--brand) 15%,transparent);}
+.fee-card.hl .fc-val{color:var(--brand);}
+
+/* ── Projection table ── */
+.proj-head{font-size:13px;font-weight:800;color:var(--tx-main);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.proj-head .pb{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--brand-bg);color:var(--brand);}
+.proj-note{font-size:11px;font-weight:500;color:var(--tx-muted);margin-bottom:14px;line-height:1.5;}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid var(--border);max-height:560px;overflow-y:auto;}
+table.proj{width:100%;border-collapse:collapse;font-size:13px;min-width:460px;}
+table.proj thead th{position:sticky;top:0;background:var(--brand-dark);color:#fff;font-weight:700;font-size:11.5px;padding:11px 8px;text-align:right;white-space:nowrap;line-height:1.3;}
+table.proj thead th:first-child,table.proj thead th:nth-child(2){text-align:center;}
+table.proj tbody td{padding:9px 8px;text-align:right;border-top:1px solid var(--border);font-family:'Montserrat',sans-serif;font-weight:600;color:var(--tx-main);white-space:nowrap;}
+table.proj tbody td:first-child,table.proj tbody td:nth-child(2){text-align:center;color:var(--tx-sub);font-weight:700;}
+table.proj tbody tr:nth-child(even){background:color-mix(in srgb,var(--brand-bg) 32%,#fff);}
+table.proj tbody tr.milestone{background:var(--brand-bg);}
+table.proj tbody tr.milestone td{color:var(--brand-dark);font-weight:800;}
+table.proj tbody tr.lapse td{background:#FFF1F2;color:var(--red);font-weight:800;}
+.col-sv{color:var(--green)!important;}
+
+/* ── Print button ── */
+.print-btn{margin-top:18px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border-radius:16px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--tx-sub);font-size:14px;font-weight:800;font-family:inherit;transition:all .2s;}
+.print-btn:hover{background:var(--brand-bg);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 15%,transparent);}
+
+/* ── Disclaimer ── */
+.disclaimer{margin-top:16px;font-size:11px;font-weight:500;color:var(--tx-muted);line-height:1.7;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;}
+.disclaimer b{color:var(--tx-sub);}
+
+/* ── Empty state ── */
+.empty-state{background:var(--surface);border:1px dashed color-mix(in srgb,var(--brand) 18%,transparent);border-radius:24px;padding:48px 28px;text-align:center;}
+.empty-state .es-ic{font-size:40px;margin-bottom:12px;}
+.empty-state .es-title{font-size:16px;font-weight:800;color:var(--tx-main);margin-bottom:6px;}
+.empty-state .es-sub{font-size:13px;color:var(--tx-muted);font-weight:500;}
+
+/* ── Watermark ── */
+.ks-watermark{position:fixed;bottom:24px;right:24px;z-index:99;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:99px;background:rgba(255,255,255,0.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.9);box-shadow:var(--shadow-md);font-size:12px;font-weight:700;color:var(--tx-sub);opacity:.85;}
+.ks-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);}
+@media print{.ks-watermark{display:none!important;}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── Print Area (A4 建議書) ── */
+@page{size:A4;margin:8mm 8mm;}
+@media print{
+  body,html{background:#fff!important;}
+  body::before,body::after{display:none!important;}
+  .page,.ks-watermark,.ks-back{display:none!important;}
+  #print-area{display:block!important;}
+}
+#print-area{display:none;font-family:'Noto Sans TC','Helvetica Neue',Arial,sans-serif;color:#0F2847;width:210mm;margin:0 auto;padding:4mm 6mm;box-sizing:border-box;background:#fff;}
+.pa-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:5mm;padding-bottom:3mm;border-bottom:2px solid var(--brand);}
+.pa-logo{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:900;letter-spacing:-.04em;color:var(--brand-dark);}
+.pa-logo small{display:block;font-size:11px;font-weight:600;color:#475569;letter-spacing:0;margin-top:3px;}
+.pa-date{text-align:right;font-size:10px;color:#475569;font-weight:600;}
+.pa-date span{display:block;font-size:12px;font-weight:800;color:#0F2847;margin-top:2px;}
+.pa-info-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4mm;}
+.pa-info-box{background:var(--brand-bg);border-radius:6px;padding:7px 10px;border:1px solid color-mix(in srgb,var(--brand) 12%,transparent);}
+.pa-info-label{font-size:9px;font-weight:700;color:#94A3B8;letter-spacing:.04em;margin-bottom:2px;}
+.pa-info-val{font-size:14px;font-weight:800;color:#0F2847;}
+.pa-sec{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--brand);margin:0 0 2mm;display:flex;align-items:center;gap:8px;}
+.pa-sec::after{content:'';flex:1;height:1px;background:color-mix(in srgb,var(--brand) 15%,transparent);}
+.pa-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:4mm;}
+.pa-sum-box{background:#fff;border:1px solid color-mix(in srgb,var(--brand) 14%,transparent);border-radius:6px;padding:7px 9px;text-align:center;}
+.pa-sum-label{font-size:9px;font-weight:700;color:#94A3B8;margin-bottom:2px;}
+.pa-sum-val{font-size:13px;font-weight:800;color:var(--brand-dark);font-family:'Montserrat',sans-serif;}
+table.pa-proj{width:100%;border-collapse:collapse;font-size:9.5px;}
+table.pa-proj thead{display:table-header-group;}
+table.pa-proj th{background:var(--brand-dark);color:#fff;font-weight:700;padding:5px 4px;text-align:right;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+table.pa-proj th:first-child,table.pa-proj th:nth-child(2){text-align:center;}
+table.pa-proj td{padding:3.5px 4px;text-align:right;border-bottom:1px solid #E6EDF5;font-family:'Montserrat',sans-serif;font-weight:600;}
+table.pa-proj td:first-child,table.pa-proj td:nth-child(2){text-align:center;color:#475569;}
+table.pa-proj tr.ms td{background:var(--brand-bg);color:var(--brand-dark);font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.pa-footer{margin-top:4mm;border-top:1px solid color-mix(in srgb,var(--brand) 12%,transparent);padding-top:2mm;font-size:8.5px;color:#94A3B8;line-height:1.7;font-weight:500;}
+.pa-footer b{color:#475569;}
+
+/* ── Back button ── */
+@keyframes ks-wiggle{0%,100%{transform:rotate(0deg) scale(1);}15%{transform:rotate(-6deg) scale(1.05);}30%{transform:rotate(5deg) scale(1.05);}45%{transform:rotate(-4deg) scale(1.02);}60%{transform:rotate(3deg) scale(1.02);}75%{transform:rotate(-2deg) scale(1);}}
+.ks-back{position:fixed;top:12px;left:12px;z-index:9999;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;background:rgba(255,255,255,0.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,0.09);border-radius:99px;text-decoration:none;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;font-size:12px;font-weight:700;box-shadow:0 2px 12px rgba(0,0,0,0.10);transition:transform 0.2s,box-shadow 0.2s;white-space:nowrap;transform-origin:left center;}
+.ks-back:hover{transform:scale(1.3);box-shadow:0 6px 24px rgba(0,0,0,0.18);}
+.ks-back.wiggle{animation:ks-wiggle 0.6s ease;}
+.ks-back img{width:26px;height:26px;border-radius:50%;display:block;}
+@media print{.ks-back{display:none!important;}}
+</style>
+</head>
+<body data-product="UOS">
+
+<a class="ks-back" id="ksBack" href="https://kevinyicheng.github.io/kevin-supply-hub/">
+  <img src="https://kevinyicheng.github.io/kevin-supply-hub/apple-touch-icon.png" alt="Kevin" />
+  返回Kevin Supply Hub
+</a>
+<script>
+(function(){var btn=document.getElementById('ksBack');function w(){var d=4000+Math.random()*8000;setTimeout(function(){btn.classList.add('wiggle');btn.addEventListener('animationend',function e(){btn.classList.remove('wiggle');btn.removeEventListener('animationend',e);w();});},d);}w();})();
+</script>
+
+<div class="page">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="prod-switch">
+      <button class="ps-btn on" data-prod="UOS" onclick="setProduct('UOS')"><span class="ps-code"><span class="ps-flag">🇹🇼</span>UOS</span><span class="ps-name">台幣 · 一般</span></button>
+      <button class="ps-btn" data-prod="UOT" onclick="setProduct('UOT')"><span class="ps-code"><span class="ps-flag">🇺🇸</span>UOT</span><span class="ps-name">外幣 · 一般</span></button>
+    </div>
+    <div class="head-txt">
+      <div class="hero-title" id="h-title">UOS</div>
+      <div class="subtitle" id="h-sub">富邦人壽真鑫富變額壽險（UOS · 台幣 · 躉繳）</div>
+    </div>
+    <span class="badge" id="h-badge">UOS V1.0 · 1151211 費率</span>
+  </header>
+
+  <!-- Deck 翻頁 -->
+  <div class="deck" id="deck">
+
+    <!-- 頁1 基本資料 -->
+    <div class="slide"><div class="card">
+      <div class="section-label">① 基本資料</div>
+      <div class="field">
+        <div class="field-label">保險型態</div>
+        <div class="seg" id="typeSeg">
+          <button class="seg-btn on" data-type="A">甲型<span class="seg-sub">保額與帳戶取大</span></button>
+          <button class="seg-btn" data-type="B">乙型<span class="seg-sub">保額＋帳戶相加</span></button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">被保險人性別</div>
+        <div class="seg" id="genderSeg">
+          <button class="seg-btn on" data-g="M">男性</button>
+          <button class="seg-btn" data-g="F">女性</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-label">出生日期 <span class="hint">民國年 / 月 / 日</span></div>
+        <div class="date-row">
+          <input class="yr" id="by" type="text" inputmode="numeric" maxlength="4" placeholder="民國年 例 79" oninput="onDate()">
+          <input id="bm" type="text" inputmode="numeric" maxlength="2" placeholder="月" oninput="onDate()">
+          <input id="bd" type="text" inputmode="numeric" maxlength="2" placeholder="日" oninput="onDate()">
+        </div>
+        <div id="age-tag"></div>
+      </div>
+    </div></div>
+
+    <!-- 頁2 保費 · 保額 -->
+    <div class="slide"><div class="card">
+      <div class="section-label">② 保費 · 保額</div>
+      <div class="field">
+        <div class="field-label">躉繳保險費 <span class="hint" id="prem-hint">20 萬 ~ 6,000 萬</span></div>
+        <div class="money-wrap">
+          <span class="cur" id="cur-prem">NT$</span>
+          <input class="money-input" id="prem" type="text" inputmode="numeric" placeholder="例 2000000" value="2000000" oninput="onPrem()">
+        </div>
+      </div>
+      <div class="field" id="fxField" style="display:none;">
+        <div class="field-label">參考匯率 <span class="hint" id="fx-hint">載入即時匯率中…</span></div>
+        <div class="fx-row"><span class="fx-pre">1 US$ =</span><input class="money-input fx-input" id="fx" type="text" inputmode="decimal" value="32" oninput="onFx()"><span class="fx-suf">TWD</span></div>
+      </div>
+      <div class="field">
+        <div class="field-label">基本保額 <span class="hint" id="face-hint">—</span></div>
+        <div class="money-wrap">
+          <span class="cur" id="cur-face">NT$</span>
+          <input class="money-input" id="face" type="text" inputmode="numeric" placeholder="自動帶入上限" oninput="onFace()" onblur="onFaceBlur()">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-label">自動調整基本保額（VU15）<a class="info-link" onclick="openVU15()">比率說明 ›</a></div>
+        <div class="seg" id="vu15Seg">
+          <button class="seg-btn on" data-vu15="0">不申請<span class="seg-sub">基本保額固定</span></button>
+          <button class="seg-btn" data-vu15="1">申請<span class="seg-sub">隨帳戶調降</span></button>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- 頁3 基金配置 -->
+    <div class="slide"><div class="card">
+      <div class="section-label">③ 基金配置</div>
+      <div class="field">
+        <div class="field-label">投資標的 <span class="hint">最多 3 檔 · 合計 100%</span><span class="alloc-sum" id="alloc-sum">0%</span></div>
+        <div id="fundSlots"></div>
+        <div class="alloc-rates" id="alloc-rates"></div>
+        <div class="alloc-err" id="alloc-err"></div>
+        <div class="fund-src" id="fund-src"></div>
+      </div>
+      <div class="field" id="defRateField" style="display:none;">
+        <div class="field-label">累積型預設投報率 <span class="hint">含累積型標的適用</span></div>
+        <div class="fx-row"><span class="fx-pre">年</span><input class="money-input fx-input" id="defRate" type="text" inputmode="decimal" value="5" oninput="onDefRate()"><span class="fx-suf">%</span></div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-label">配息方式</div>
+        <div class="seg" id="modeSeg">
+          <button class="seg-btn on" data-mode="payout">配息領出<span class="seg-sub">月月領現金</span></button>
+          <button class="seg-btn" data-mode="reinvest">配息再投入<span class="seg-sub">複利滾入帳戶</span></button>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- 頁4 報表 -->
+    <div class="slide"><div class="card report-card">
+      <div class="results" id="results"></div>
+      <div id="empty"></div>
+    </div></div>
+
+  </div>
+
+  <!-- 導覽列 -->
+  <nav class="nav">
+    <button class="navbtn" id="navPrev" onclick="go(-1)">‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="navbtn" id="navNext" onclick="go(1)">›</button>
+  </nav>
+
+  <div id="err" style="display:none;"></div>
+
+</div>
+
+<div class="ks-watermark"><div class="ks-dot"></div>Keri · <span id="wm-name">UOS</span> 試算</div>
+
+<!-- VU15 比率說明彈窗 -->
+<div class="modal-mask" id="vu15Modal" onclick="if(event.target===this)closeVU15()">
+  <div class="modal">
+    <button class="modal-x" onclick="closeVU15()">✕</button>
+    <h3>VU15 基本保額調降規則</h3>
+    <div class="msub">自動調整基本保額批註條款</div>
+    <div class="mrule">到 31／41／51／61／71／91 歲的保單週年日，<b>新基本保額 ＝ 當日帳戶價值 × 下表比率</b>；算出來<b>比當時基本保額小才調降，較大則維持不動（只降不升）</b>。</div>
+    <table class="vtab">
+      <thead><tr><th>到達保險年齡</th><th>甲型比率</th><th>乙型比率</th></tr></thead>
+      <tbody>
+        <tr><td>31 歲</td><td>160%</td><td>60%</td></tr>
+        <tr><td>41 歲</td><td>140%</td><td>40%</td></tr>
+        <tr><td>51 歲</td><td>120%</td><td>20%</td></tr>
+        <tr><td>61 歲</td><td>110%</td><td>10%</td></tr>
+        <tr><td>71 歲</td><td>102%</td><td>2%</td></tr>
+        <tr><td>91 歲</td><td>100%</td><td>0%</td></tr>
+      </tbody>
+    </table>
+    <div class="mnote">
+      <b>例（甲型）</b>：原保額 400 萬，31 歲那年帳戶 190 萬 → 新保額 ＝ 190 萬 × 160% ＝ 304 萬，比 400 萬小，故調降為 304 萬。<br>
+      <b>效果</b>：保額降低 → 淨危險保額縮小 → 保險成本大降、帳戶更能長久；代價是身故保障隨之下降。
+    </div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+/* ===== COI 標準體費率表（每萬元淨危險保額之「月」費率；index = 保險年齡 0~110；甲乙同表）===== */
+var COI_M=[0.27,0.16,0.14,0.12,0.1,0.1,0.09,0.09,0.1,0.1,0.1,0.11,0.13,0.15,0.19,0.25,0.28,0.32,0.34,0.36,0.36,0.37,0.38,0.39,0.39,0.41,0.42,0.43,0.45,0.47,0.55,0.58,0.62,0.67,0.73,0.81,0.89,0.97,1.06,1.16,1.27,1.39,1.51,1.64,1.78,2.01,2.17,2.34,2.52,2.71,2.89,3.1,3.32,3.56,3.82,4.22,4.51,4.84,5.19,5.57,6.22,6.67,7.18,7.74,8.37,9.39,10.19,11.12,12.18,13.36,15.42,16.86,18.43,20.14,22.02,23.9,26.17,28.66,31.41,34.4,37.65,41.15,44.93,49.04,53.53,58.46,63.9,69.89,76.25,82.96,90.68,99.6,108.45,118.1,128.61,140.07,152.57,166.19,181.04,197.23,214.87,233.56,252.82,273.28,294.95,317.8,352.52,390.26,427.12,465.49,833.33];
+var COI_F=[0.21,0.12,0.1,0.09,0.08,0.07,0.07,0.07,0.06,0.06,0.06,0.06,0.06,0.07,0.08,0.11,0.12,0.13,0.14,0.15,0.15,0.16,0.16,0.17,0.17,0.2,0.21,0.22,0.23,0.24,0.26,0.28,0.3,0.32,0.34,0.37,0.4,0.43,0.46,0.5,0.55,0.59,0.64,0.69,0.74,0.85,0.91,0.98,1.05,1.13,1.19,1.27,1.37,1.46,1.56,1.8,1.92,2.06,2.22,2.41,2.77,3,3.27,3.57,3.91,4.67,5.12,5.66,6.27,6.97,8.1,9,10.04,11.21,12.54,13.61,15.26,17.12,19.18,21.47,23.99,26.76,29.82,33.22,37.01,41.28,46.09,51.51,57.6,64.4,71.99,80.42,89.76,100.11,111.53,124.14,138.04,153.31,170.05,188.36,208.32,229.99,253.43,278.66,305.67,334.39,374.03,415.61,463.77,516.22,833.33];
+
+/* ===== 商品設定（COI、保額級距、最低比率、解約、VU15、年齡皆共用；差異只在幣別與門檻）===== */
+var PRODUCTS={
+  UOS:{code:'UOS',full:'富邦人壽真鑫富變額壽險',cur:'NT$',curName:'新臺幣',unit:'台幣',dec:0,coiStep:1,
+       feeTiers:[[2000000,0.05],[5000000,0.04],[10000000,0.03],[Infinity,0.02]],
+       minPrem:200000,maxPrem:60000000,defPrem:2000000,
+       limitHint:'20 萬 ~ 6,000 萬',minTxt:'躉繳保費最低 20 萬元',maxTxt:'累計保費上限 6,000 萬元'},
+  UOT:{code:'UOT',full:'富邦人壽外幣計價真鑫富變額壽險',cur:'US$',curName:'美元',unit:'外幣·美元',dec:2,coiStep:0.01,
+       feeTiers:[[66600,0.05],[166600,0.04],[333300,0.03],[Infinity,0.02]],
+       minPrem:6000,maxPrem:2000000,defPrem:60000,
+       limitHint:'6,000 ~ 200 萬美元',minTxt:'躉繳保費最低 6,000 美元',maxTxt:'累計保費上限 200 萬美元'}
+};
+function P_(){return PRODUCTS[state.prod];}
+
+/* ===== 參數 ===== */
+var MAX_AGE=99;
+var SURR={1:0.02,2:0.01};
+
+/* 投資標的池（暫定 4 檔）；nav/payout 為後備快照，載入時以同源 fund-data.json 最新值覆蓋 */
+var FUNDS={
+  /* 配息型（月配息；領出或再投入）*/
+  DSP5 :{code:'DSP5', name:'DSP5 安聯收益成長-AM',          type:'payout', nav:8.1367,  payout:0.06,   navDate:'2026/11/13', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/25/DSP5'},
+  JFP11:{code:'JFP11',name:'JFP11 摩根多重收益(對沖)',       type:'payout', nav:71.34,   payout:0.597,  navDate:'2026/11/12', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/39/JFP11'},
+  MLE20:{code:'MLE20',name:'MLE20 貝萊德全球智慧數據入息',   type:'payout', nav:9.77,    payout:0.066,  navDate:'2026/11/13', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/27/MLE20'},
+  SCP6 :{code:'SCP6', name:'SCP6 施羅德環球收益成長',        type:'payout', nav:133.4943,payout:1.1335, navDate:'2026/11/12', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/29/SCP6'},
+  /* 累積型（不配息；用預設投報率年複利成長）*/
+  SS009:{code:'SS009',name:'SS009 SPDR S&P 500 ETF',        type:'accum', url:'https://invest.fubonlife.com.tw/funds/overview/ETF/3/SS009'},
+  DSE11:{code:'DSE11',name:'DSE11 安聯台灣科技',             type:'accum', url:'https://invest.fubonlife.com.tw/funds/overview/FUND/10/DSE11'},
+  NGE3 :{code:'NGE3', name:'NGE3 野村優質-累積(台幣)',       type:'accum', url:'https://invest.fubonlife.com.tw/funds/overview/FUND/14/NGE3'}
+};
+var FUND_POOL=['DSP5','JFP11','MLE20','SCP6','SS009','DSE11','NGE3'];
+function isAccum(code){return FUNDS[code]&&FUNDS[code].type==='accum';}
+function fundMonthlyRate(code){var f=FUNDS[code];return (f&&f.type==='payout'&&f.nav)?f.payout/f.nav:0;} // 月配息率（累積型回0）
+function fundAnnualRate(code){return fundMonthlyRate(code)*12;}                            // 毛年配息率
+function rateMY(annual){return '月 '+(annual/12*100).toFixed(2)+'%（年 '+(annual*100).toFixed(2)+'%）';} // 月配息率(年配息率)
+
+/* VU15 自動調整基本保額比率（到達該保險年齡之保單週年日，比率×帳戶價值重算，只降不升）*/
+var VU15={A:{31:1.60,41:1.40,51:1.20,61:1.10,71:1.02,91:1.00},
+          B:{31:0.60,41:0.40,51:0.20,61:0.10,71:0.02,91:0.00}};
+
+var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,faceCalc:null,vu15:0,fx:32,defRate:5,
+           alloc:[{code:'DSP5',pct:100},{code:'',pct:0},{code:'',pct:0}],
+           mode:'payout',fundDate:'',faceTouched:false,touched:false};
+function fmtTWD(n){return Math.round(n).toLocaleString('zh-TW');}  // 台幣換算一律整數
+
+/* 配置彙總：配息型加權月配息率 + 累積型占比（用預設投報率成長）*/
+function blended(){
+  var picks=state.alloc.filter(function(a){return a.code&&a.pct>0;});
+  var sum=picks.reduce(function(s,a){return s+a.pct;},0);
+  var mRate=0,accFrac=0;
+  picks.forEach(function(a){
+    if(isAccum(a.code)) accFrac+=a.pct/100;         // 累積型占比
+    else mRate+=(a.pct/100)*fundMonthlyRate(a.code); // 配息型月配息貢獻（已含占比）
+  });
+  var hasAccum=picks.some(function(a){return isAccum(a.code);});
+  var hasPayout=picks.some(function(a){return !isAccum(a.code);});
+  return {monthly:mRate,annual:mRate*12,sum:sum,picks:picks,accFrac:accFrac,hasAccum:hasAccum,hasPayout:hasPayout};
+}
+function mDef(){return Math.pow(1+state.defRate/100,1/12)-1;} // 預設投報率月複利率
+
+/* ===== 工具 ===== */
+function fmt(n){var d=P_().dec;return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function adYear(){var raw=document.getElementById('by').value.trim();if(raw==='')return '';var n=parseInt(raw,10);if(isNaN(n))return '';return String(n>=1000?n:n+1911);}
+function validBirthDate(y,m,d){var yy=Number(y),mm=Number(m),dd=Number(d);if(!Number.isInteger(yy)||!Number.isInteger(mm)||!Number.isInteger(dd))return null;if(yy<1900||mm<1||mm>12||dd<1)return null;var dt=new Date(yy,mm-1,dd);if(dt.getFullYear()!==yy||dt.getMonth()!==mm-1||dt.getDate()!==dd)return null;if(dt>new Date())return null;return dt;}
+function insAge(bDate,ref){ref=ref||new Date();var b=new Date(bDate);var at=ref.getFullYear()-b.getFullYear();var bday=new Date(b.getFullYear()+at,b.getMonth(),b.getDate());if(ref<bday){at--;bday=new Date(b.getFullYear()+at,b.getMonth(),b.getDate());}var six=new Date(bday.getFullYear(),bday.getMonth()+6,bday.getDate());return at+(ref>six?1:0);}
+function feeRate(prem){var t=P_().feeTiers;for(var i=0;i<t.length;i++){if(prem<t[i][0])return t[i][1];}return t[t.length-1][1];}
+function faceBounds(type,age,prem){
+  var load=feeRate(prem),lo,hi;
+  if(type==='A'){
+    if(age<15){lo=prem*3;hi=prem*3;}
+    else if(age<=30){lo=prem*1.9;hi=prem*2;}
+    else if(age<=40){lo=prem*1.6;hi=prem*2;}
+    else if(age<=50){lo=prem*1.4;hi=prem*2;}
+    else if(age<=60){lo=prem*1.2;hi=prem*2;}
+    else if(age<=64){lo=prem*1.1;hi=prem*2;}
+    else if(age<=70){lo=prem*1.1*(1-load);hi=prem*1.1*(1-load);}
+    else {lo=prem*1.02*(1-load);hi=prem*1.02*(1-load);}
+  }else{
+    if(age<15){lo=prem*2;hi=prem*2;}
+    else if(age<=30){lo=prem*0.9;hi=prem*1;}
+    else if(age<=40){lo=prem*0.6;hi=prem*1;}
+    else if(age<=50){lo=prem*0.4;hi=prem*1;}
+    else if(age<=60){lo=prem*0.2;hi=prem*1;}
+    else if(age<=64){lo=prem*0.1;hi=prem*1;}
+    else if(age<=70){lo=prem*0.1*(1-load);hi=prem*0.1*(1-load);}
+    else {lo=prem*0.02*(1-load);hi=prem*0.02*(1-load);}
+  }
+  if(age<65){lo=Math.ceil(lo);hi=Math.floor(hi);}else{lo=Math.round(lo);hi=Math.round(hi);}
+  return [lo,hi];
+}
+
+/* ===== 計算引擎（逐月扣 COI 取整；配息領出或再投入）=====
+   mRate=加權月配息率。領出：帳戶單位持平(NAV假設不變)、配息當現金領出累計；再投入：配息滾入帳戶複利。 */
+function project(){
+  var prem=state.prem,curFace=(state.faceCalc!=null?state.faceCalc:state.face);
+  var coi=state.gender==='M'?COI_M:COI_F,load=feeRate(prem);
+  var feeAmt=prem*load,acct=prem-feeAmt,coiStep=P_().coiStep;
+  var bl=blended(),mRate=bl.monthly,payoutMode=state.mode==='payout';
+  var accFrac=bl.accFrac,mAcc=mDef();  // 累積型占比 × 預設投報率月複利
+  var vtab=(+state.vu15)?VU15[state.type]:null,adj=false;
+  var rows=[],lapsed=false,cumPay=0,firstMonthly=0;
+  for(var y=1;y<=(MAX_AGE-state.age+1);y++){
+    var age=state.age+y-1;if(age>110)break;
+    // VU15：到達 31/41/51/61/71/91 歲保單週年日，比率×當日帳戶價值重算，只降不升
+    var adjustedThisYear=false;
+    if(vtab&&vtab[age]!=null){
+      var nf=Math.round(acct*vtab[age]/coiStep)*coiStep;
+      if(nf<curFace){curFace=nf;adj=true;adjustedThisYear=true;}
+    }
+    var crate=coi[Math.min(age,110)]/10000,coiYear=0,payYear=0;
+    for(var m=0;m<12;m++){
+      var nar=state.type==='A'?Math.max(curFace-acct,0):curFace;
+      var c=Math.round(crate*nar/coiStep)*coiStep;   // 月扣保險成本：台幣取整至元、美元至分
+      acct-=c;coiYear+=c;
+      if(acct<=0){acct=0;lapsed=true;break;}
+      var pay=Math.round(acct*mRate/coiStep)*coiStep;                                // 配息型配息（領出或再投入）
+      if(payoutMode){payYear+=pay;cumPay+=pay;if(!firstMonthly)firstMonthly=pay;}    // 領出：配息型本金不成長
+      else{acct+=acct*mRate;}                                                        // 再投入：配息滾入複利
+      if(accFrac>0)acct+=acct*accFrac*mAcc;                                          // 累積型塊：預設投報率複利成長（兩模式皆留帳戶）
+    }
+    var db=state.type==='A'?Math.max(curFace,acct):curFace+acct;
+    var srate=y<=1?SURR[1]:(y===2?SURR[2]:0);
+    var sv=Math.max(acct-acct*srate,0);
+    rows.push({y:y,age:age,coi:coiYear,pay:payYear,cum:cumPay,acct:acct,db:db,sv:sv,face:curFace,adj:adjustedThisYear,lapse:lapsed&&acct===0});
+    if(lapsed&&acct===0)break;
+  }
+  return {feeAmt:feeAmt,invest:prem-feeAmt,rows:rows,lapsed:lapsed,bl:bl,firstMonthly:firstMonthly,vu15Applied:adj};
+}
+function isMs(age){return age===state.age+4||age===state.age+9||age===state.age+19||age===65||age===80;}
+
+/* ===== 投資標的 slots ===== */
+function otherSum(idx){var s=0;state.alloc.forEach(function(a,i){if(i!==idx&&a.code)s+=a.pct;});return s;}
+function buildSlots(){
+  var wrap=document.getElementById('fundSlots');
+  var opts=function(sel){
+    var o='<option value="">— 不選 —</option>';
+    var opt=function(c){return '<option value="'+c+'"'+(c===sel?' selected':'')+'>'+FUNDS[c].name+'</option>';};
+    var pay=FUND_POOL.filter(function(c){return !isAccum(c);}),acc=FUND_POOL.filter(isAccum);
+    if(pay.length)o+='<optgroup label="・ 配息型基金 ・">'+pay.map(opt).join('')+'</optgroup>';
+    if(acc.length)o+='<optgroup label="・ 累積型基金 ・">'+acc.map(opt).join('')+'</optgroup>';
+    return o;
+  };
+  wrap.innerHTML=state.alloc.map(function(a,i){
+    return '<div class="fund-slot'+(a.code?'':' off')+'">'+
+      '<select class="fund-sel" onchange="onAllocSel('+i+')">'+opts(a.code)+'</select>'+
+      '<div class="fund-pct-wrap"><input class="fund-pct" type="text" inputmode="numeric" maxlength="3" value="'+(a.code?a.pct:'')+'" oninput="onAllocPct('+i+')"><span class="pcs">%</span></div>'+
+    '</div>';
+  }).join('');
+}
+function onAllocSel(i){
+  var sel=document.querySelectorAll('.fund-sel')[i];
+  state.alloc[i].code=sel.value;
+  if(!sel.value)state.alloc[i].pct=0;
+  else if(state.alloc[i].pct===0)state.alloc[i].pct=Math.max(0,100-otherSum(i));
+  state.touched=true;buildSlots();render();
+}
+function onAllocPct(i){
+  var inp=document.querySelectorAll('.fund-pct')[i];
+  var v=parseInt(inp.value.replace(/[^\d]/g,''))||0;if(v>100)v=100;
+  state.alloc[i].pct=v;state.touched=true;render();
+}
+function updateAllocUI(bl){
+  var sumEl=document.getElementById('alloc-sum');
+  sumEl.textContent=bl.sum+'%';
+  sumEl.className='alloc-sum '+(bl.sum===100?'good':(bl.sum>0?'bad':''));
+  var rl=document.getElementById('alloc-rates');
+  if(bl.picks.length){
+    rl.innerHTML=bl.picks.map(function(a){
+      if(isAccum(a.code))return FUNDS[a.code].name.split(' ')[0]+' <b style="color:var(--amber,#B45309)">累積型（預設投報率）</b>';
+      return FUNDS[a.code].name.split(' ')[0]+' <b>'+rateMY(fundAnnualRate(a.code))+'</b>';
+    }).join('<br>')+
+      (bl.hasPayout?'<br>→ 加權配息率 <b>'+rateMY(bl.annual)+'</b>':'');
+  }else rl.innerHTML='';
+  // 累積型占比 → 顯示預設投報率欄
+  var drf=document.getElementById('defRateField');
+  if(drf)drf.style.display=bl.hasAccum?'block':'none';
+  // 淨值更新日 + 來源連結（點擊到基金頁面）
+  var fs=document.getElementById('fund-src');
+  if(fs){
+    if(bl.picks.length){
+      fs.innerHTML='系統淨值更新日：'+(state.fundDate||'—')+'　'+
+        bl.picks.map(function(a){return '<a href="'+FUNDS[a.code].url+'" target="_blank" rel="noopener">'+a.code+' 來源 ↗</a>';}).join('　');
+    }else fs.innerHTML='';
+  }
+}
+function onDefRate(){var v=parseFloat(document.getElementById('defRate').value.replace(/[^\d.\-]/g,''));if(isNaN(v))v=state.defRate;state.defRate=v;render();}
+function allocMsg(bl){
+  var codes=bl.picks.map(function(a){return a.code;});
+  if(codes.length!==new Set(codes).size)return '同一檔基金請勿重複選取';
+  if(bl.picks.length===0)return '請至少選擇一檔投資標的';
+  if(bl.sum!==100)return '投資標的配置合計須等於 100%（目前 '+bl.sum+'%）';
+  return '';
+}
+
+/* ===== 渲染 ===== */
+function render(){
+  var R=document.getElementById('results'),E=document.getElementById('empty'),err=document.getElementById('err'),aerr=document.getElementById('alloc-err');
+  err.classList.remove('on');aerr.classList.remove('on');
+
+  // 欄位反紅：不符規則時標紅（僅在使用者動過後）
+  var premEl=document.getElementById('prem'),faceEl=document.getElementById('face');
+  var premBad=state.touched&&(!state.prem||state.prem<P_().minPrem||state.prem>P_().maxPrem);
+  premEl.classList.toggle('invalid',!!premBad);
+  var faceBad=false;
+  if(state.touched&&state.faceTouched&&state.age!=null&&state.prem&&state.age>=0&&state.age<=80){
+    var fb=faceBounds(state.type,state.age,state.prem);
+    faceBad=(state.face||0)<fb[0]||(state.face||0)>fb[1];
+  }
+  faceEl.classList.toggle('invalid',!!faceBad);
+
+  if(state.age!=null&&state.prem){
+    var b=faceBounds(state.type,state.age,state.prem);
+    var fin=document.getElementById('face');
+    if(!state.faceTouched){
+      // 未手動 → 帶入上限
+      state.face=b[1];state.faceCalc=b[1];fin.value=fmt(b[1]);
+      document.getElementById('face-hint').textContent='可選 '+fmt(b[0])+' ~ '+fmt(b[1]);
+    }else{
+      // 已手動 → 不覆寫輸入框（讓使用者自由輸入），僅夾出計算值
+      state.faceCalc=Math.min(Math.max(state.face||0,b[0]),b[1]);
+      var oor=(state.face||0)<b[0]||(state.face||0)>b[1];
+      document.getElementById('face-hint').textContent='可選 '+fmt(b[0])+' ~ '+fmt(b[1])+(oor?'（超出範圍，將以 '+fmt(state.faceCalc)+' 計算）':'');
+    }
+  }else{document.getElementById('face-hint').textContent='先填保費與生日';state.faceCalc=state.face;}
+
+  var bl=blended();updateAllocUI(bl);
+  var am=allocMsg(bl);if(am&&state.touched){aerr.textContent=am;aerr.classList.add('on');}
+
+  var msgs=[];
+  if(state.age==null)msgs.push('請輸入完整且正確的出生日期');
+  else if(state.age<0||state.age>80)msgs.push('投保年齡限 0~80 歲（目前 '+state.age+' 歲）');
+  if(!state.prem)msgs.push('請輸入躉繳保險費');
+  else if(state.prem<P_().minPrem)msgs.push(P_().minTxt);
+  else if(state.prem>P_().maxPrem)msgs.push(P_().maxTxt);
+  if(am)msgs.push(am);
+
+  if(msgs.length){
+    R.classList.remove('on');R.innerHTML='';document.getElementById('print-area').innerHTML='';
+    if(state.touched&&msgs[0]!==am){err.textContent=msgs[0];err.classList.add('on');}
+    E.innerHTML='<div class="empty-state"><div class="es-ic">📈</div><div class="es-title">填好條件即時試算</div><div class="es-sub">輸入性別、生日、躉繳保費與投資標的配置後，逐年投影表自動產生</div></div>';
+    return;
+  }
+  E.innerHTML='';
+
+  var P=project();
+  var typeName=state.type==='A'?'甲型（UOSA）':'乙型（UOSB）';
+  var gName=state.gender==='M'?'男性':'女性';
+  var yldTxt=(bl.annual*100).toFixed(2)+'%';
+  var payout=state.mode==='payout';
+  var modeTxt=payout?'配息領出':'配息再投入';
+  var vu15On=!!(+state.vu15);
+  var vu15Txt=vu15On?'<span class="chip">VU15 自動調整</span>':'';
+  var isForex=P_().cur!=='NT$';
+  var bigUSD=payout?P.firstMonthly:P.invest;
+  var heroFx=isForex?'<div class="hero-fx">≈ NT$ '+fmtTWD(bigUSD*state.fx)+'（匯率 '+state.fx+'）</div>':'';
+  var premUnit=isForex?'≈ NT$ '+fmtTWD(state.prem*state.fx):'保單計價 '+P_().curName;
+
+  // 收益說明（配息型 + 累積型）
+  var accTxt=bl.hasAccum?('累積型 '+Math.round(bl.accFrac*100)+'%·預設年報酬 '+state.defRate+'%'):'';
+  var yldShort=bl.hasPayout?('加權配息 '+rateMY(bl.annual)):'';
+  var incomeLine=[yldShort,accTxt].filter(Boolean).join('　')||'—';
+
+  var body='',head='',heroBig='',heroLabel='',note='';
+  if(payout){
+    head='<th>保險<br>年度</th><th>保險<br>年齡</th><th>年度<br>保險成本</th><th>年度<br>配息</th><th>累計<br>領回</th><th>年度末<br>帳戶價值</th><th>年度末<br>身故</th><th>年度末<br>解約金</th>';
+    P.rows.forEach(function(row){
+      var cls=row.lapse?'lapse':(isMs(row.age)?'milestone':'');
+      body+='<tr class="'+cls+'"><td>'+row.y+'</td><td>'+row.age+'</td><td>'+fmt(row.coi)+'</td><td class="col-sv">'+fmt(row.pay)+'</td><td class="col-sv">'+fmt(row.cum)+'</td><td>'+fmt(row.acct)+'</td><td>'+fmt(row.db)+'</td><td>'+fmt(row.sv)+'</td></tr>';
+    });
+    if(bl.hasPayout){heroLabel='首年預估月配息';heroBig='<span class="cur">'+P_().cur+'</span>'+fmt(P.firstMonthly);}
+    else{heroLabel='用於投資金額';heroBig='<span class="cur">'+P_().cur+'</span>'+fmt(P.invest);}
+    note=(bl.hasPayout?'配息型部分以加權年配息率 '+yldTxt+'（匯率中性）每月自帳戶領出現金、本金假設不變；':'')+(bl.hasAccum?'累積型部分（占 '+Math.round(bl.accFrac*100)+'%）以預設年報酬 '+state.defRate+'% 複利成長留於帳戶；':'')+'帳戶每月扣除保險成本。配息與報酬皆非保證，實際依市場波動與各期淨值。';
+  }else{
+    head='<th>保險<br>年度</th><th>保險<br>年齡</th><th>年度<br>保險成本</th><th>年度末<br>保單帳戶價值</th><th>年度末<br>身故/完全失能</th><th>年度末<br>解約金</th>';
+    P.rows.forEach(function(row){
+      var cls=row.lapse?'lapse':(isMs(row.age)?'milestone':'');
+      body+='<tr class="'+cls+'"><td>'+row.y+'</td><td>'+row.age+'</td><td>'+fmt(row.coi)+'</td><td>'+fmt(row.acct)+'</td><td>'+fmt(row.db)+'</td><td class="col-sv">'+fmt(row.sv)+'</td></tr>';
+    });
+    heroLabel='用於投資金額';heroBig='<span class="cur">'+P_().cur+'</span>'+fmt(P.invest);
+    note=(bl.hasPayout?'配息型部分以加權年配息率 '+yldTxt+' 再投入；':'')+(bl.hasAccum?'累積型部分（占 '+Math.round(bl.accFrac*100)+'%）以預設年報酬 '+state.defRate+'% 複利；':'')+'皆滾入帳戶、逐月扣除保險成本後累積。此為試算示意、非保證收益，實際以保單條款與各期淨值為準。';
+  }
+  if(vu15On)note+=' 已申請 VU15：基本保額於 31/41/51/61/71/91 歲保單週年日依比率×當日帳戶價值重算、只降不升，身故保障與保險成本隨之調整。';
+  if(P.lapsed)note+='<br><b style="color:var(--red)">⚠ 於上表末年帳戶價值歸零、契約停效。</b>';
+
+  R.innerHTML=
+    '<div class="rpt-head">'+
+      '<div class="hero">'+
+        '<div class="hero-who"><span class="chip">'+typeName+'</span><span class="chip">'+gName+' · '+state.age+' 歲</span><span class="chip">'+modeTxt+'</span>'+vu15Txt+'</div>'+
+        '<div class="rpt-topgrid">'+
+          '<div><div class="hero-label">'+heroLabel+'</div><div class="hero-big">'+heroBig+'</div>'+heroFx+'<div class="rpt-yld">'+incomeLine+'</div></div>'+
+          '<div class="fee-grid">'+
+            '<div class="fee-card"><div class="fc-label">躉繳保費</div><div class="fc-val">'+fmt(state.prem)+'</div><div class="fc-unit">'+premUnit+'</div></div>'+
+            '<div class="fee-card"><div class="fc-label">保費費用</div><div class="fc-val">'+fmt(P.feeAmt)+'</div><div class="fc-unit">費率 '+(feeRate(state.prem)*100)+'%</div></div>'+
+            '<div class="fee-card hl"><div class="fc-label">用於投資金額</div><div class="fc-val">'+fmt(P.invest)+'</div><div class="fc-unit">保費 − 費用</div></div>'+
+            '<div class="fee-card"><div class="fc-label">基本保額</div><div class="fc-val">'+fmt(state.faceCalc)+'</div><div class="fc-unit">首年身故保障</div></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="rpt-scroll">'+
+      '<div class="proj-head">逐年投保利益投影<span class="pb">'+modeTxt+' · '+incomeLine+'</span></div>'+
+      '<div class="proj-note">'+note+'</div>'+
+      '<div class="table-wrap"><table class="proj"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
+      '<button class="print-btn" onclick="window.print()">🖨 列印 / 存 PDF 建議書</button>'+
+    '<div class="disclaimer">'+
+      '<b>投資標的</b>：'+bl.picks.map(function(a){return FUNDS[a.code].name.split(' ')[0]+' '+a.pct+'%'+(isAccum(a.code)?'(累積)':'');}).join('、')+'。'+(bl.hasPayout?'配息型加權配息率 '+rateMY(bl.annual)+'（Σ 配置%×月配息÷淨值，匯率中性）；':'')+(bl.hasAccum?'累積型（占 '+Math.round(bl.accFrac*100)+'%）不配息，以預設年報酬 '+state.defRate+'% 複利成長。':'')+'<br>'+
+      '<b>保費費用</b>：200萬以內5%、200萬~未滿500萬4%、500萬~未滿1000萬3%、1000萬以上2%，躉繳時一次扣除。<br>'+
+      '<b>保險成本</b>：每月依性別、當時保險年齡、淨危險保額自帳戶扣除（標準體費率表）。<br>'+
+      '<b>解約費用</b>：第1年2%、第2年1%、第3年起0%，按解約當時帳戶價值計收。<br>'+
+      '<b>身故保障</b>：甲型＝基本保額與帳戶價值取大；乙型＝基本保額＋帳戶價值。<br>'+
+      '本試算僅供參考，配息率依各投資標的最新淨值/配息估算、非保證收益，詳細內容及變更以投保當時保單條款、本公司核保及保全作業規定為準。'+
+    '</div>'+
+    '</div>';
+  R.classList.add('on');
+  buildPrint(P,typeName,gName,yldTxt,modeTxt,payout,bl);
+}
+
+/* ===== A4 建議書 ===== */
+function buildPrint(P,typeName,gName,yldTxt,modeTxt,payout,bl){
+  var pa=document.getElementById('print-area');
+  var today=new Date(),roc=(today.getFullYear()-1911)+'/'+(today.getMonth()+1)+'/'+today.getDate();
+  var birth=state.rocY?('民國 '+state.rocY+'/'+document.getElementById('bm').value+'/'+document.getElementById('bd').value):'—';
+  var head,rows='';
+  if(payout){
+    head='<th>保險年度</th><th>保險年齡</th><th>年度保險成本</th><th>年度配息</th><th>累計領回</th><th>年度末帳戶價值</th><th>年度末身故</th><th>年度末解約金</th>';
+    P.rows.forEach(function(r){rows+='<tr class="'+(r.lapse||isMs(r.age)?'ms':'')+'"><td>'+r.y+'</td><td>'+r.age+'</td><td>'+fmt(r.coi)+'</td><td>'+fmt(r.pay)+'</td><td>'+fmt(r.cum)+'</td><td>'+fmt(r.acct)+'</td><td>'+fmt(r.db)+'</td><td>'+fmt(r.sv)+'</td></tr>';});
+  }else{
+    head='<th>保險年度</th><th>保險年齡</th><th>年度保險成本</th><th>年度末保單帳戶價值</th><th>年度末身故/完全失能</th><th>年度末解約金</th>';
+    P.rows.forEach(function(r){rows+='<tr class="'+(r.lapse||isMs(r.age)?'ms':'')+'"><td>'+r.y+'</td><td>'+r.age+'</td><td>'+fmt(r.coi)+'</td><td>'+fmt(r.acct)+'</td><td>'+fmt(r.db)+'</td><td>'+fmt(r.sv)+'</td></tr>';});
+  }
+  var sum5=payout
+    ?'<div class="pa-sum-box"><div class="pa-sum-label">躉繳保費</div><div class="pa-sum-val">'+fmt(state.prem)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">保費費用</div><div class="pa-sum-val">'+fmt(P.feeAmt)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">用於投資</div><div class="pa-sum-val">'+fmt(P.invest)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">'+((bl.hasAccum&&!bl.hasPayout)?'預設年報酬':'加權年配息率')+'</div><div class="pa-sum-val">'+((bl.hasAccum&&!bl.hasPayout)?state.defRate+'%':yldTxt)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">首年月配息</div><div class="pa-sum-val">'+fmt(P.firstMonthly)+'</div></div>'
+    :'<div class="pa-sum-box"><div class="pa-sum-label">躉繳保費</div><div class="pa-sum-val">'+fmt(state.prem)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">保費費用</div><div class="pa-sum-val">'+fmt(P.feeAmt)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">用於投資</div><div class="pa-sum-val">'+fmt(P.invest)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">'+((bl.hasAccum&&!bl.hasPayout)?'預設年報酬':'加權年配息率')+'</div><div class="pa-sum-val">'+((bl.hasAccum&&!bl.hasPayout)?state.defRate+'%':yldTxt)+'</div></div>'+
+     '<div class="pa-sum-box"><div class="pa-sum-label">基本保額</div><div class="pa-sum-val">'+fmt(state.faceCalc)+'</div></div>';
+  pa.innerHTML=
+    '<div class="pa-header"><div class="pa-logo">'+state.prod+' 真鑫富變額壽險<small>'+P_().full+' · '+state.prod+'（'+P_().unit+' · 躉繳）· 1151211 費率</small></div>'+
+      '<div class="pa-date">試算日期<span>民國 '+roc+'</span></div></div>'+
+    '<div class="pa-sec">被保險人資訊</div>'+
+    '<div class="pa-info-row">'+
+      '<div class="pa-info-box"><div class="pa-info-label">保險型態</div><div class="pa-info-val">'+typeName+'</div></div>'+
+      '<div class="pa-info-box"><div class="pa-info-label">性別</div><div class="pa-info-val">'+gName+'</div></div>'+
+      '<div class="pa-info-box"><div class="pa-info-label">出生日期</div><div class="pa-info-val">'+birth+'</div></div>'+
+      '<div class="pa-info-box"><div class="pa-info-label">保險年齡</div><div class="pa-info-val">'+state.age+' 歲</div></div>'+
+    '</div>'+
+    '<div class="pa-sec">投資標的配置（'+modeTxt+'）</div>'+
+    '<div class="pa-notice-fund" style="font-size:10px;color:#475569;margin-bottom:3mm;line-height:1.7;">'+
+      bl.picks.map(function(a){return FUNDS[a.code].name+'　<b style="color:#1D4ED8">'+a.pct+'%</b>'+(isAccum(a.code)?'（累積型·不配息）':'（毛年配息率 '+(fundAnnualRate(a.code)*100).toFixed(2)+'%）');}).join('<br>')+
+      '<br>→ '+(bl.hasPayout?'配息型加權年配息率 <b style="color:#1D4ED8">'+yldTxt+'</b>':'')+(bl.hasAccum?'　累積型占 <b style="color:#1D4ED8">'+Math.round(bl.accFrac*100)+'%</b>·預設年報酬 <b style="color:#1D4ED8">'+state.defRate+'%</b>':'')+(state.fundDate?'，淨值日 '+state.fundDate:'')+'</div>'+
+    '<div class="pa-sec">規劃摘要</div>'+
+    '<div class="pa-sum">'+sum5+'</div>'+
+    '<div class="pa-sec">逐年投保利益投影（單位：'+P_().curName+'）</div>'+
+    '<table class="pa-proj"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="pa-footer"><b>配息率</b> 依各投資標的最新淨值／配息估算（匯率中性），非保證收益。　<b>保費費用</b> 200萬以內5%／200~未滿500萬4%／500~未滿1000萬3%／1000萬以上2%，躉繳一次扣除。　<b>保險成本</b> 每月依性別、當時保險年齡、淨危險保額自帳戶扣除。　<b>解約費用</b> 第1年2%、第2年1%、第3年起0%。　<b>身故保障</b> 甲型＝基本保額與帳戶取大；乙型＝基本保額＋帳戶。'+((+state.vu15)?'　<b>VU15</b> 已申請自動調整基本保額：於 31/41/51/61/71/91 歲保單週年日依比率×當日帳戶價值重算、只降不升。':'')+'<br>本建議書僅供參考，實際以投保當時保單條款內容及本公司核保、保全作業等規定為準。</div>';
+}
+
+/* ===== 事件 ===== */
+function onDate(){
+  state.touched=true;
+  var y=adYear(),m=document.getElementById('bm').value,d=document.getElementById('bd').value;
+  state.rocY=document.getElementById('by').value.trim();
+  var dt=validBirthDate(y,m,d);
+  state.age=dt?insAge(dt):null;
+  var tag=document.getElementById('age-tag');
+  if(state.age!=null){
+    var over=state.age>80||state.age<0;
+    tag.textContent='保險年齡 '+state.age+' 歲'+(over?'（超過投保範圍 0~80）':'');
+    tag.className='on'+(over?' warn':'');
+  }else tag.className='';
+  render();
+}
+function onPrem(){state.touched=true;var v=document.getElementById('prem').value.replace(/[^\d]/g,'');state.prem=parseInt(v)||null;state.faceTouched=false;render();}
+function onFace(){state.touched=true;var v=document.getElementById('face').value.replace(/[^\d]/g,'');state.face=parseInt(v)||0;state.faceTouched=true;render();}
+function onFaceBlur(){ // 離開輸入框才夾進範圍並補千分位，避免打字途中被打斷
+  if(state.age==null||!state.prem)return;
+  var b=faceBounds(state.type,state.age,state.prem);
+  var v=Math.min(Math.max(state.face||0,b[0]),b[1]);
+  state.face=v;state.faceCalc=v;document.getElementById('face').value=fmt(v);render();
+}
+function bindSeg(id,key,attr){
+  document.getElementById(id).addEventListener('click',function(e){
+    var b=e.target.closest('.seg-btn');if(!b)return;
+    [].forEach.call(this.querySelectorAll('.seg-btn'),function(x){x.classList.remove('on');});
+    b.classList.add('on');state[key]=b.getAttribute(attr);
+    if(key==='type')state.faceTouched=false;
+    render();
+  });
+}
+bindSeg('typeSeg','type','data-type');
+bindSeg('genderSeg','gender','data-g');
+bindSeg('modeSeg','mode','data-mode');
+bindSeg('vu15Seg','vu15','data-vu15');
+
+/* 商品切換（UOS/UOT…） */
+function setProduct(p){
+  if(!PRODUCTS[p])return;
+  state.prod=p;
+  document.body.setAttribute('data-product',p);
+  [].forEach.call(document.querySelectorAll('.ps-btn'),function(b){b.classList.toggle('on',b.getAttribute('data-prod')===p);});
+  var P=P_();
+  document.getElementById('h-title').textContent=p;
+  document.getElementById('h-sub').innerHTML=P.full+'（'+p+' · '+P.unit+' · 躉繳）<br>帳戶價值 / 身故保障 / 解約金 逐年投影';
+  document.getElementById('h-badge').textContent=p+' V1.0 · 1151211 費率';
+  document.getElementById('cur-prem').textContent=P.cur;
+  document.getElementById('cur-face').textContent=P.cur;
+  document.getElementById('prem-hint').textContent=P.limitHint;
+  document.getElementById('fxField').style.display=(P.cur!=='NT$')?'block':'none';
+  var wm=document.getElementById('wm-name');if(wm)wm.textContent=p;
+  state.prem=P.defPrem;document.getElementById('prem').value=P.defPrem;
+  state.faceTouched=false;
+  render();
+}
+
+/* VU15 比率說明彈窗 */
+function openVU15(){document.getElementById('vu15Modal').classList.add('on');}
+function closeVU15(){document.getElementById('vu15Modal').classList.remove('on');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeVU15();});
+
+/* ===== 撈最新淨值/配息（同源 fund-data.json，排程每日更新）===== */
+function fetchFundData(){
+  fetch('fund-data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    var latest='';
+    (d.funds||[]).forEach(function(f){
+      if(FUNDS[f.code]){
+        if(f.nav)FUNDS[f.code].nav=f.nav;
+        if(f.has_payout&&f.payout)FUNDS[f.code].payout=f.payout;
+        if(f.url)FUNDS[f.code].url=f.url;
+        if(f.nav_date){FUNDS[f.code].navDate=f.nav_date.replace(/-/g,'/');if(f.nav_date>latest)latest=f.nav_date;}
+      }
+    });
+    state.fundDate=latest?latest.replace(/-/g,'/'):'';
+    render();
+  }).catch(function(){/* 撈取失敗則沿用後備快照 */});
+}
+
+/* ===== 即時匯率（USD→TWD，同 mortgage；可手動覆蓋）===== */
+function onFx(){var v=parseFloat(document.getElementById('fx').value.replace(/[^\d.]/g,''))||0;state.fx=v||state.fx;render();}
+function fetchFxRate(){
+  fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
+    var rate=Math.round(j.rates.TWD*100)/100;
+    state.fx=rate;document.getElementById('fx').value=rate;
+    document.getElementById('fx-hint').textContent='當日參考匯率 1 USD ≈ '+rate+' TWD（'+new Date().toLocaleDateString('zh-TW')+'，每日更新，可手動調整）';
+    render();
+  }).catch(function(){document.getElementById('fx-hint').textContent='匯率載入失敗，請手動輸入（例：32）';});
+}
+
+/* ===== Deck 翻頁導覽 ===== */
+var deck=document.getElementById('deck'),curPage=0,NPAGE=4;
+function dotsInit(){var d=document.getElementById('dots');d.innerHTML='';for(var i=0;i<NPAGE;i++){(function(i){var s=document.createElement('div');s.className='dot'+(i===0?' on':'');s.onclick=function(){goTo(i);};d.appendChild(s);})(i);}}
+function goTo(i){curPage=Math.max(0,Math.min(NPAGE-1,i));deck.scrollTo({left:curPage*deck.clientWidth,behavior:'smooth'});updNav();}
+function go(d){goTo(curPage+d);}
+function updNav(){[].forEach.call(document.querySelectorAll('.dot'),function(x,i){x.classList.toggle('on',i===curPage);});document.getElementById('navPrev').disabled=curPage===0;document.getElementById('navNext').disabled=curPage===NPAGE-1;}
+deck.addEventListener('scroll',function(){var i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==curPage){curPage=i;updNav();}});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+
+/* init */
+buildSlots();
+fetchFundData();
+fetchFxRate();
+render();
+dotsInit();updNav();
+</script>
+</body>
+</html>
