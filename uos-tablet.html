@@ -43,13 +43,13 @@ body{transition:background .35s;}
 
 /* 商品切換 */
 .prod-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:6px;box-shadow:var(--shadow-sm);}
-.ps-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 8px;border-radius:13px;cursor:pointer;border:none;background:transparent;font-weight:800;color:var(--tx-sub);transition:all .25s;}
-.ps-btn .ps-code{font-family:'Montserrat',sans-serif;font-size:17px;font-weight:900;letter-spacing:-.02em;}
-.ps-btn .ps-name{font-size:10.5px;font-weight:600;color:var(--tx-muted);}
+.ps-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:13px;cursor:pointer;border:none;background:transparent;font-weight:800;color:var(--tx-sub);transition:all .25s;white-space:nowrap;}
+.ps-btn .ps-code{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:900;letter-spacing:-.02em;}
+.ps-btn .ps-name{font-size:12px;font-weight:600;color:var(--tx-muted);}
 .ps-btn.on{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-dark));box-shadow:var(--shadow-md);}
 .ps-btn.on .ps-name{color:rgba(255,255,255,0.85);}
 .ps-btn:not(.on):hover{background:var(--brand-bg);}
-.ps-btn .ps-flag{font-size:15px;line-height:1;margin-right:5px;}
+.ps-btn .ps-flag{font-size:14px;line-height:1;}
 @media print{.prod-switch{display:none!important;}}
 body{
   font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;
@@ -64,7 +64,7 @@ body{
 /* ── Deck 翻頁佈局 ── */
 .page{width:100%;height:100vh;max-width:none;margin:0;padding:0;position:relative;z-index:1;display:flex;flex-direction:column;}
 .topbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:12px 16px 10px 58px;}
-.topbar .prod-switch{margin-bottom:0;flex:0 0 220px;background:rgba(255,255,255,.1);border-color:transparent;box-shadow:none;backdrop-filter:blur(8px);}
+.topbar .prod-switch{margin-bottom:0;flex:0 0 auto;background:rgba(255,255,255,.1);border-color:transparent;box-shadow:none;backdrop-filter:blur(8px);}
 .topbar .prod-switch .ps-btn{color:rgba(255,255,255,.7);}
 .topbar .prod-switch .ps-btn .ps-name{color:rgba(255,255,255,.5);}
 .topbar .prod-switch .ps-btn.on{color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-dark));}
@@ -78,8 +78,8 @@ body{
 
 .deck{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;}
 .deck::-webkit-scrollbar{display:none;}
-.slide{flex:0 0 100%;scroll-snap-align:center;height:100%;padding:0;display:flex;}
-.slide .card{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;overflow-y:auto;min-height:0;border-radius:0;border:none;box-shadow:none;padding:34px 48px 90px;}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;height:100%;padding:0;display:flex;}
+.slide .card{width:100%;max-width:none;min-width:0;margin:0;display:flex;flex-direction:column;overflow-y:auto;min-height:0;border-radius:0;border:none;box-shadow:none;padding:34px 48px 90px;}
 .slide .section-label{font-size:14px;margin-bottom:22px;}
 /* 滿版頁內容置中收斂（避免超寬平板內容拉太開）*/
 .slide .card>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto;}
@@ -290,6 +290,39 @@ table.proj tbody tr.lapse td{background:#FFF1F2;color:var(--red);}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
 
+/* ═══ 手機 RWD（翻頁式同樣適用，縮排/縮字/報表橫捲）═══ */
+@media (max-width:600px){
+  html{font-size:14px;}
+  .topbar{padding:10px 12px 8px 48px;gap:8px;}
+  .topbar .head-txt{display:none;}            /* 手機隱藏標題，省空間（商品切換已標示）*/
+  .badge{display:none;}
+  .ps-btn{padding:8px 11px;gap:5px;}
+  .ps-btn .ps-code{font-size:14px;}
+  .ps-btn .ps-name{font-size:11px;}
+  .ks-back{top:10px!important;left:10px!important;}
+  .slide .card{padding:20px 15px 88px;}
+  .slide .card>*{max-width:none;}
+  .slide .section-label{font-size:13px;margin-bottom:16px;}
+  .field{margin-bottom:16px;}
+  .seg-btn{padding:11px 8px;font-size:15px;}
+  /* 報表手機：單欄摘要 + 表格橫捲 + 字級回正常 */
+  .report-card .rpt-head{padding:12px 14px;}
+  .report-card .rpt-scroll{padding:12px 12px 92px;}
+  .report-card .rpt-head>*,.report-card .rpt-scroll>*{max-width:none;}
+  .report-card .rpt-topgrid{grid-template-columns:1fr;gap:12px;}
+  .report-card .hero-big{font-size:26px;}
+  .report-card .fee-grid{grid-template-columns:1fr 1fr;}
+  .report-card table.proj{font-size:12px;min-width:620px;}
+  .report-card table.proj thead th{font-size:10.5px;padding:8px 6px;}
+  .report-card table.proj tbody td{padding:7px 6px;}
+  .report-card .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .yr-sub{display:block;margin-left:0;}
+  .nav{bottom:12px;gap:12px;padding:6px 8px;}
+  .navbtn{width:42px;height:42px;font-size:18px;}
+  .dot.on{width:24px;}
+  .ks-watermark{display:none!important;}   /* 手機隱藏浮水印，避免與導覽膠囊重疊 */
+}
+
 /* ── Print Area (A4 建議書) ── */
 @page{size:A4;margin:8mm 8mm;}
 @media print{
@@ -348,8 +381,8 @@ table.pa-proj tr.ms td{background:var(--brand-bg);color:var(--brand-dark);font-w
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="prod-switch">
-      <button class="ps-btn on" data-prod="UOS" onclick="setProduct('UOS')"><span class="ps-code"><span class="ps-flag">🇹🇼</span>UOS</span><span class="ps-name">台幣 · 一般</span></button>
-      <button class="ps-btn" data-prod="UOT" onclick="setProduct('UOT')"><span class="ps-code"><span class="ps-flag">🇺🇸</span>UOT</span><span class="ps-name">外幣 · 一般</span></button>
+      <button class="ps-btn on" data-prod="UOS" onclick="setProduct('UOS')"><span class="ps-flag">🇹🇼</span><span class="ps-code">UOS</span><span class="ps-name">台幣</span></button>
+      <button class="ps-btn" data-prod="UOT" onclick="setProduct('UOT')"><span class="ps-flag">🇺🇸</span><span class="ps-code">UOT</span><span class="ps-name">外幣</span></button>
     </div>
     <div class="head-txt">
       <div class="hero-title" id="h-title">UOS</div>
