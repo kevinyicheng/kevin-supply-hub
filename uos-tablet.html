@@ -412,8 +412,8 @@ table.pa-proj tr.ms td{background:var(--brand-bg);color:var(--brand-dark);font-w
       <div class="field" style="margin-bottom:0;">
         <div class="field-label">自動調整基本保額（VU15）<a class="info-link" onclick="openVU15()">比率說明 ›</a></div>
         <div class="seg" id="vu15Seg">
-          <button class="seg-btn on" data-vu15="0">不申請<span class="seg-sub">基本保額固定</span></button>
-          <button class="seg-btn" data-vu15="1">申請<span class="seg-sub">隨帳戶調降</span></button>
+          <button class="seg-btn" data-vu15="0">不申請<span class="seg-sub">基本保額固定</span></button>
+          <button class="seg-btn on" data-vu15="1">申請<span class="seg-sub">隨帳戶調降</span></button>
         </div>
       </div>
     </div></div>
@@ -533,7 +533,7 @@ function rateMY(annual){return '月 '+(annual/12*100).toFixed(2)+'%（年 '+(ann
 var VU15={A:{31:1.60,41:1.40,51:1.20,61:1.10,71:1.02,91:1.00},
           B:{31:0.60,41:0.40,51:0.20,61:0.10,71:0.02,91:0.00}};
 
-var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,faceCalc:null,vu15:0,fx:32,defRate:5,
+var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,faceCalc:null,vu15:1,fx:32,defRate:5,
            alloc:[{code:'DSP5',pct:100},{code:'',pct:0},{code:'',pct:0}],
            mode:'payout',fundDate:'',faceTouched:false,touched:false};
 function fmtTWD(n){return Math.round(n).toLocaleString('zh-TW');}  // 台幣換算一律整數
