@@ -170,10 +170,10 @@ table.vtab tbody tr:nth-child(even){background:color-mix(in srgb,var(--brand-bg)
 
 /* ── Fee grid ── */
 .fee-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px;}
-.fee-card{background:color-mix(in srgb,var(--brand-bg) 55%,#fff);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:center;}
-.fee-card .fc-label{font-size:11px;font-weight:700;color:var(--tx-muted);margin-bottom:4px;}
+.fee-card{background:color-mix(in srgb,var(--brand-bg) 55%,#fff);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.fee-card .fc-label{font-size:11px;font-weight:700;color:var(--tx-muted);margin-bottom:6px;}
 .fee-card .fc-val{font-size:18px;font-weight:800;color:var(--brand-dark);font-family:'Montserrat',sans-serif;}
-.fee-card .fc-unit{font-size:10px;font-weight:600;color:var(--tx-muted);margin-left:5px;white-space:nowrap;}
+.fee-card .fc-unit{font-size:10px;font-weight:600;color:var(--tx-muted);margin-top:2px;}
 .fee-card.hl{background:linear-gradient(135deg,var(--brand-bg),color-mix(in srgb,var(--brand-light) 20%,#fff));border-color:color-mix(in srgb,var(--brand) 15%,transparent);}
 .fee-card.hl .fc-val{color:var(--brand);}
 
@@ -667,10 +667,10 @@ function render(){
       '<div class="hero-label">'+heroLabel+'</div>'+
       '<div class="hero-big">'+heroBig+'</div>'+heroFx+
       '<div class="fee-grid">'+
-        '<div class="fee-card"><div class="fc-label">躉繳保費</div><div class="fc-val">'+fmt(state.prem)+'<span class="fc-unit">'+premUnit+'</span></div></div>'+
-        '<div class="fee-card"><div class="fc-label">保費費用</div><div class="fc-val">'+fmt(P.feeAmt)+'<span class="fc-unit">費率 '+(feeRate(state.prem)*100)+'%</span></div></div>'+
-        '<div class="fee-card hl"><div class="fc-label">用於投資金額</div><div class="fc-val">'+fmt(P.invest)+'<span class="fc-unit">保費 − 費用</span></div></div>'+
-        '<div class="fee-card"><div class="fc-label">基本保額</div><div class="fc-val">'+fmt(state.faceCalc)+'<span class="fc-unit">首年身故保障</span></div></div>'+
+        '<div class="fee-card"><div class="fc-label">躉繳保費</div><div class="fc-val">'+fmt(state.prem)+'</div><div class="fc-unit">'+premUnit+'</div></div>'+
+        '<div class="fee-card"><div class="fc-label">保費費用</div><div class="fc-val">'+fmt(P.feeAmt)+'</div><div class="fc-unit">費率 '+(feeRate(state.prem)*100)+'%</div></div>'+
+        '<div class="fee-card hl"><div class="fc-label">用於投資金額</div><div class="fc-val">'+fmt(P.invest)+'</div><div class="fc-unit">保費 − 費用</div></div>'+
+        '<div class="fee-card"><div class="fc-label">基本保額</div><div class="fc-val">'+fmt(state.faceCalc)+'</div><div class="fc-unit">首年身故保障</div></div>'+
       '</div>'+
     '</div>'+
     '<div class="card">'+
