@@ -475,13 +475,13 @@
 
     /* ── 晶片四軸導覽 ── */
     /* ── 底端膠囊導覽（Liquid Glass · 深灰偏黑） ── */
-    .chips { position:fixed; left:50%; transform:translateX(-50%) scale(0.68); transform-origin:50% 100%;
+    .chips { position:fixed; left:50%; transform:translateX(-50%) scale(0.8); transform-origin:50% 100%;
       transition:transform .38s cubic-bezier(.34,1.4,.4,1), box-shadow .38s ease; opacity:.92; }
     .chips:hover, .chips:focus-within, .chips.expanded { transform:translateX(-50%) scale(1); opacity:1;
       box-shadow:0 24px 56px rgba(0,0,0,0.44), inset 0 1px 0 rgba(255,255,255,0.26), inset 0 -1px 0 rgba(255,255,255,0.05); }
     .chips {
       bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:90;
-      display:flex; gap:4px; padding:6px; border-radius:99px;
+      display:flex; gap:4px; padding:6px; border-radius:99px; width:max-content;
       max-width:calc(100vw - 24px);
       background:linear-gradient(160deg, rgba(56,56,64,0.48), rgba(20,20,26,0.56));
       -webkit-backdrop-filter:blur(22px) saturate(160%);
@@ -490,7 +490,7 @@
       box-shadow:0 14px 36px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -1px 0 rgba(255,255,255,0.08); }
     .chip { display:inline-flex; align-items:center; gap:7px; padding:10px 16px; border-radius:99px; cursor:pointer;
       background:transparent; border:none; color:rgba(255,255,255,0.78); text-shadow:0 1px 6px rgba(0,0,0,0.35); white-space:nowrap;
-      font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:13.5px;
+      font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:13.5px; min-width:0;
       transition:all .3s cubic-bezier(.4,0,.2,1); -webkit-tap-highlight-color:transparent; }
     .chip svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
     .chip:not(.on):hover { color:#fff; background:rgba(255,255,255,0.08); }
@@ -510,9 +510,9 @@
       .cards { grid-template-columns: 1fr; }
       .card { border-radius: 14px; padding: 20px; }
       .install-card { border-radius: 14px; }
-      .chips { gap:2px; padding:5px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); }
-      .chip { font-size:12.5px; padding:9px 11px; gap:5px; }
-      .chip svg { width:15px; height:15px; }
+      .chips { gap:2px; padding:5px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); max-width:calc(100vw - 16px); }
+      .chip { font-size:12px; padding:9px 9px; gap:4px; }
+      .chip svg { width:14px; height:14px; }
       .axis-head .ah-label { font-size:10px; letter-spacing:.12em; }
     }
   </style>
