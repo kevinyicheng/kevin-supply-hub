@@ -510,10 +510,14 @@
       .cards { grid-template-columns: 1fr; }
       .card { border-radius: 14px; padding: 20px; }
       .install-card { border-radius: 14px; }
-      .chips { gap:2px; padding:5px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); max-width:calc(100vw - 16px); }
-      .chip { font-size:12px; padding:9px 9px; gap:4px; }
-      .chip svg { width:14px; height:14px; }
+      .chips { gap:2px; padding:5px; bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+        width:min(max-content, calc(100vw - 16px)); max-width:calc(100vw - 16px); }
+      .chip { flex:1 1 auto; justify-content:center; font-size:clamp(10.5px, 3vw, 12px); padding:9px clamp(4px, 1.5vw, 9px); gap:3px; }
+      .chip svg { width:13px; height:13px; }
       .axis-head .ah-label { font-size:10px; letter-spacing:.12em; }
+    }
+    @media (max-width: 340px) {
+      .chip svg { display:none; }
     }
   </style>
 </head>
