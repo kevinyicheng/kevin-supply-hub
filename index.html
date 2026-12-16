@@ -38,7 +38,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 0 0 64px;
+      padding: 0 0 120px;
     }
 
     /* ── Header ── */
@@ -474,13 +474,29 @@
     footer span { color: var(--brand); }
 
     /* ── 晶片四軸導覽 ── */
-    .chips { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:760px; margin:0 auto; padding:0 0 4px; }
-    .chip { display:inline-flex; align-items:center; gap:9px; padding:11px 20px 11px 14px; border-radius:99px; cursor:pointer;
-      background:var(--surface); border:1.5px solid var(--border); color:var(--text-sub);
-      font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:14px; transition:all .25s cubic-bezier(.4,0,.2,1); box-shadow:var(--shadow); }
-    .chip svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-    .chip:not(.on):hover { border-color:var(--ax); color:var(--ax); transform:translateY(-2px); }
-    .chip.on { background:linear-gradient(135deg,var(--ax),var(--ax-d)); border-color:transparent; color:#fff; transform:translateY(-2px); box-shadow:0 8px 22px color-mix(in srgb,var(--ax) 38%,transparent); }
+    /* ── 底端膠囊導覽（Liquid Glass · 深灰偏黑） ── */
+    .chips { position:fixed; left:50%; transform:translateX(-50%) scale(0.68); transform-origin:50% 100%;
+      transition:transform .38s cubic-bezier(.34,1.4,.4,1), box-shadow .38s ease; opacity:.92; }
+    .chips:hover, .chips:focus-within, .chips.expanded { transform:translateX(-50%) scale(1); opacity:1;
+      box-shadow:0 24px 56px rgba(0,0,0,0.44), inset 0 1px 0 rgba(255,255,255,0.26), inset 0 -1px 0 rgba(255,255,255,0.05); }
+    .chips {
+      bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:90;
+      display:flex; gap:4px; padding:6px; border-radius:99px;
+      max-width:calc(100vw - 24px);
+      background:linear-gradient(160deg, rgba(56,56,64,0.48), rgba(20,20,26,0.56));
+      -webkit-backdrop-filter:blur(22px) saturate(160%);
+      backdrop-filter:blur(22px) saturate(160%);
+      border:1px solid rgba(255,255,255,0.28);
+      box-shadow:0 14px 36px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.32), inset 0 -1px 0 rgba(255,255,255,0.08); }
+    .chip { display:inline-flex; align-items:center; gap:7px; padding:10px 16px; border-radius:99px; cursor:pointer;
+      background:transparent; border:none; color:rgba(255,255,255,0.78); text-shadow:0 1px 6px rgba(0,0,0,0.35); white-space:nowrap;
+      font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:13.5px;
+      transition:all .3s cubic-bezier(.4,0,.2,1); -webkit-tap-highlight-color:transparent; }
+    .chip svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+    .chip:not(.on):hover { color:#fff; background:rgba(255,255,255,0.08); }
+    .chip.on { background:linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.16));
+      color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 14px rgba(0,0,0,0.28); }
+    .chip.on svg { stroke:var(--ax); filter:brightness(1.5) saturate(1.2); }
     .axis { display:none; animation:fade .45s ease; margin-top:30px; }
     .axis.active { display:block; }
     @keyframes fade { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
@@ -494,8 +510,9 @@
       .cards { grid-template-columns: 1fr; }
       .card { border-radius: 14px; padding: 20px; }
       .install-card { border-radius: 14px; }
-      .chips { gap:8px; }
-      .chip { font-size:13px; padding:10px 16px 10px 12px; }
+      .chips { gap:2px; padding:5px; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .chip { font-size:12.5px; padding:9px 11px; gap:5px; }
+      .chip svg { width:15px; height:15px; }
       .axis-head .ah-label { font-size:10px; letter-spacing:.12em; }
     }
   </style>
@@ -907,5 +924,18 @@
     });
   </script>
 
+  <script>
+    // 底端膠囊：平時縮小，游標移入或手指觸碰滑動時放大
+    (function(){
+      var bar = document.getElementById('switch');
+      if(!bar) return;
+      function expand(){ bar.classList.add('expanded'); }
+      function shrink(){ bar.classList.remove('expanded'); }
+      bar.addEventListener('touchstart', expand, {passive:true});
+      bar.addEventListener('touchmove', expand, {passive:true});
+      bar.addEventListener('touchend', function(){ setTimeout(shrink, 900); }, {passive:true});
+      bar.addEventListener('touchcancel', shrink, {passive:true});
+    })();
+  </script>
 </body>
 </html>
