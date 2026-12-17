@@ -570,7 +570,7 @@ function rateMY(annual){return '月 '+(annual/12*100).toFixed(2)+'%（年 '+(ann
 var VU15={A:{31:1.60,41:1.40,51:1.20,61:1.10,71:1.02,91:1.00},
           B:{31:0.60,41:0.40,51:0.20,61:0.10,71:0.02,91:0.00}};
 
-var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,faceCalc:null,vu15:1,fx:32,defRate:5,
+var state={prod:'UOS',type:'A',gender:'M',age:null,rocY:'',prem:2000000,face:null,faceCalc:null,vu15:1,fx:32,defRate:5,nt02Rate:0,nt02Date:'',
            alloc:[{code:'DSP5',pct:100},{code:'',pct:0},{code:'',pct:0}],
            mode:'payout',fundDate:'',faceTouched:false,touched:false};
 function fmtTWD(n){return Math.round(n).toLocaleString('zh-TW');}  // 台幣換算一律整數
@@ -631,6 +631,7 @@ function project(){
   var feeAmt=prem*load,acct=prem-feeAmt,coiStep=P_().coiStep;
   var bl=blended(),mRate=bl.monthly,payoutMode=state.mode==='payout';
   var accFrac=bl.accFrac,mAcc=mDef();  // 累積型占比 × 預設投報率月複利
+  var moneyFrac=bl.moneyFrac,mMoney=Math.pow(1+state.nt02Rate/100,1/12)-1;  // 貨幣帳戶占比 × 宣告利率月複利（撈不到=0）
   var vtab=(+state.vu15)?VU15[state.type]:null,adj=false;
   var rows=[],lapsed=false,cumPay=0,firstMonthly=0;
   for(var y=1;y<=(MAX_AGE-state.age+1);y++){
@@ -651,6 +652,7 @@ function project(){
       if(payoutMode){payYear+=pay;cumPay+=pay;if(!firstMonthly)firstMonthly=pay;}    // 領出：配息型本金不成長
       else{acct+=acct*mRate;}                                                        // 再投入：配息滾入複利
       if(accFrac>0)acct+=acct*accFrac*mAcc;                                          // 累積型塊：預設投報率複利成長（兩模式皆留帳戶）
+      if(moneyFrac>0)acct+=acct*moneyFrac*mMoney;                                    // 貨幣帳戶塊：宣告利率複利成長（鎖定）
     }
     var db=state.type==='A'?Math.max(curFace,acct):curFace+acct;
     var srate=y<=1?SURR[1]:(y===2?SURR[2]:0);
@@ -702,7 +704,7 @@ function updateAllocUI(bl){
   if(bl.picks.length){
     rl.innerHTML=bl.picks.map(function(a){
       if(isAccum(a.code))return FUNDS[a.code].name.split(' ')[0]+' <b style="color:var(--amber,#B45309)">累積型（預設投報率）</b>';
-      if(isMoney(a.code))return FUNDS[a.code].name.split(' ')[0]+' <b style="color:var(--tx-muted)">貨幣帳戶（報酬率 0）</b>';
+      if(isMoney(a.code))return FUNDS[a.code].name.split(' ')[0]+' <b style="color:var(--tx-muted)">宣告利率 '+state.nt02Rate.toFixed(2)+'%（鎖定'+(state.nt02Date?'·'+state.nt02Date:'')+'）</b>';
       return FUNDS[a.code].name.split(' ')[0]+' <b>'+rateMY(fundAnnualRate(a.code))+'</b>';
     }).join('<br>')+
       (bl.hasPayout?'<br>→ 加權配息率 <b>'+rateMY(bl.annual)+'</b>':'');
@@ -839,7 +841,7 @@ function render(){
       '<div class="table-wrap"><table class="proj"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
       '<button class="print-btn" onclick="window.print()">🖨 列印 / 存 PDF 建議書</button>'+
     '<div class="disclaimer">'+
-      '<b>投資標的</b>：'+bl.picks.map(function(a){return FUNDS[a.code].name.split(' ')[0]+' '+a.pct+'%'+(isAccum(a.code)?'(累積)':(isMoney(a.code)?'(貨幣)':''));}).join('、')+'。'+(bl.hasPayout?'配息型加權配息率 '+rateMY(bl.annual)+'（Σ 配置%×月配息÷淨值，匯率中性）；':'')+(bl.hasAccum?'累積型（占 '+Math.round(bl.accFrac*100)+'%）不配息，以預設年報酬 '+state.defRate+'% 複利成長；':'')+(bl.hasMoney?'貨幣帳戶（占 '+Math.round(bl.moneyFrac*100)+'%）報酬率 0，資金放置僅扣保險成本。':'')+'<br>'+
+      '<b>投資標的</b>：'+bl.picks.map(function(a){return FUNDS[a.code].name.split(' ')[0]+' '+a.pct+'%'+(isAccum(a.code)?'(累積)':(isMoney(a.code)?'(貨幣)':''));}).join('、')+'。'+(bl.hasPayout?'配息型加權配息率 '+rateMY(bl.annual)+'（Σ 配置%×月配息÷淨值，匯率中性）；':'')+(bl.hasAccum?'累積型（占 '+Math.round(bl.accFrac*100)+'%）不配息，以預設年報酬 '+state.defRate+'% 複利成長；':'')+(bl.hasMoney?'貨幣帳戶（占 '+Math.round(bl.moneyFrac*100)+'%）以宣告利率 '+state.nt02Rate.toFixed(2)+'%（鎖定、每月更新）複利成長。':'')+'<br>'+
       '<b>保費費用</b>：200萬以內5%、200萬~未滿500萬4%、500萬~未滿1000萬3%、1000萬以上2%，躉繳時一次扣除。<br>'+
       '<b>保險成本</b>：每月依性別、當時保險年齡、淨危險保額自帳戶扣除（標準體費率表）。<br>'+
       '<b>解約費用</b>：第1年2%、第2年1%、第3年起0%，按解約當時帳戶價值計收。<br>'+
@@ -887,7 +889,7 @@ function buildPrint(P,typeName,gName,yldTxt,modeTxt,payout,bl){
     '</div>'+
     '<div class="pa-sec">投資標的配置（'+modeTxt+'）</div>'+
     '<div class="pa-notice-fund" style="font-size:10px;color:#475569;margin-bottom:3mm;line-height:1.7;">'+
-      bl.picks.map(function(a){return FUNDS[a.code].name+'　<b style="color:#1D4ED8">'+a.pct+'%</b>'+(isAccum(a.code)?'（累積型·不配息）':(isMoney(a.code)?'（貨幣帳戶·報酬率0）':'（毛年配息率 '+(fundAnnualRate(a.code)*100).toFixed(2)+'%）'));}).join('<br>')+
+      bl.picks.map(function(a){return FUNDS[a.code].name+'　<b style="color:#1D4ED8">'+a.pct+'%</b>'+(isAccum(a.code)?'（累積型·不配息）':(isMoney(a.code)?'（貨幣帳戶·宣告利率'+state.nt02Rate.toFixed(2)+'%）':'（毛年配息率 '+(fundAnnualRate(a.code)*100).toFixed(2)+'%）'));}).join('<br>')+
       '<br>→ '+(bl.hasPayout?'配息型加權年配息率 <b style="color:#1D4ED8">'+yldTxt+'</b>':'')+(bl.hasAccum?'　累積型占 <b style="color:#1D4ED8">'+Math.round(bl.accFrac*100)+'%</b>·預設年報酬 <b style="color:#1D4ED8">'+state.defRate+'%</b>':'')+(state.fundDate?'，淨值日 '+state.fundDate:'')+'</div>'+
     '<div class="pa-sec">規劃摘要</div>'+
     '<div class="pa-sum">'+sum5+'</div>'+
@@ -971,6 +973,9 @@ function fetchFundData(){
       }
     });
     state.fundDate=latest?latest.replace(/-/g,'/'):'';
+    // 貨幣帳戶宣告利率（NT02）：鎖定為報酬率，撈不到則維持 0%
+    var nt=(d.money_rates||{}).NT02;
+    if(nt&&typeof nt.rate==='number'){state.nt02Rate=nt.rate;state.nt02Date=nt.date||'';}
     render();
   }).catch(function(){/* 撈取失敗則沿用後備快照 */});
 }

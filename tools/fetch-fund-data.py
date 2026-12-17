@@ -46,6 +46,11 @@ TIMEOUT  = 20
 TPE      = timezone(timedelta(hours=8))
 OUT_PATH = Path(__file__).resolve().parent.parent / "fund-data.json"
 
+# ── 貨幣帳戶宣告利率（www.fubon.com 的 search-rates API；與基金 API 不同 host）──
+# 前端貨幣帳戶（如 NT02 新臺幣貨幣帳戶）用此宣告利率當報酬率、鎖定不可改；撈不到則前端設 0%。
+MONEY_API   = "https://www.fubon.com/life/api/v1/node/search-rates"
+MONEY_CODES = ["NT02"]   # 要抓的貨幣帳戶代號（可擴充 US01、JP01…）
+
 
 def fund_url(code: str, cat: str = "25") -> str:
     """基金詳情頁（前端「查看來源」連結）。cat = 富邦 WFUND 分類序號，逐檔不同。"""
@@ -112,6 +117,37 @@ def fetch_payout(code: str, referer: str):
             _ymd(latest["dividendDate"]))  # 發放日
 
 
+def fetch_money_rates() -> dict:
+    """抓貨幣帳戶宣告利率，回 {"NT02": {"rate": 0.71, "date": "115/12"}}。失敗回 {}。"""
+    payload = {"nodeId": 267, "productTemplate": "D3-1-A", "page": 0, "size": 50,
+               "itemName": None, "item": None, "startYear": None, "startMonth": None,
+               "endYear": None, "endMonth": None}
+    req = urllib.request.Request(
+        MONEY_API, data=json.dumps(payload).encode("utf-8"), method="POST",
+        headers={
+            "Content-Type": "application/json", "Accept": "application/json",
+            "Origin": "https://www.fubon.com",
+            "Referer": "https://www.fubon.com/life/product/quick/interest-rate?c=currency",
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                          "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+            "Accept-Language": "zh-TW,zh;q=0.9",
+        })
+    ctx = ssl.create_default_context()
+    with urllib.request.urlopen(req, timeout=TIMEOUT, context=ctx) as r:
+        obj = json.loads(r.read().decode("utf-8", "ignore"))
+    rate_list = (obj.get("data") or {}).get("rateList") or []
+    out = {}
+    for row in rate_list:
+        code = row.get("item")
+        if code in MONEY_CODES:
+            try:
+                out[code] = {"rate": round(float(str(row["rate"]).rstrip("%")), 4),
+                             "date": row.get("date", "")}
+            except (ValueError, KeyError):
+                pass
+    return out
+
+
 def build_fund(cfg: dict) -> dict:
     code = cfg["code"]
     url = fund_url(code, cfg.get("cat", "25"))
@@ -152,16 +188,32 @@ def main() -> int:
         print("[fetch-fund-data] 全部基金抓取失敗，不寫檔", file=sys.stderr)
         return 1
 
+    # 貨幣帳戶宣告利率（抓不到不致命，沿用舊值；都沒有則前端設 0%）
+    try:
+        money_rates = fetch_money_rates()
+    except Exception as e:  # noqa: BLE001
+        money_rates = {}
+        print(f"[fetch-fund-data] 宣告利率抓取失敗：{e}", file=sys.stderr)
+    if not money_rates and OUT_PATH.exists():
+        try:
+            money_rates = json.loads(OUT_PATH.read_text(encoding="utf-8")).get("money_rates") or {}
+            if money_rates:
+                print("[fetch-fund-data] 宣告利率沿用舊值")
+        except Exception:  # noqa: BLE001
+            pass
+
     # 數字沒變就不改寫檔案（updated_at 只在數據變動時更新），避免每日產生無意義 commit
     if OUT_PATH.exists():
         try:
-            old = json.loads(OUT_PATH.read_text(encoding="utf-8")).get("funds")
-            if old == funds:
-                print("[fetch-fund-data] 淨值/配息與上次相同，不改寫檔案")
+            old = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            if old.get("funds") == funds and (old.get("money_rates") or {}) == money_rates:
+                print("[fetch-fund-data] 淨值/配息/宣告利率與上次相同，不改寫檔案")
                 for f in funds:
                     po = (f"配息 {f['payout']} (除息 {f['payout_ex_date']})"
                           if f["has_payout"] else "無配息")
                     print(f"[fetch-fund-data] · {f['name']}：淨值 {f['nav']} ({f['nav_date']})  {po}")
+                for c, m in money_rates.items():
+                    print(f"[fetch-fund-data] · {c} 宣告利率 {m['rate']}% ({m['date']})")
                 return 0
         except Exception:  # noqa: BLE001
             pass  # 舊檔壞了就照常改寫
@@ -170,12 +222,15 @@ def main() -> int:
         "updated_at": datetime.now(TPE).isoformat(timespec="seconds"),
         "source": "invest.fubonlife.com.tw",
         "funds": funds,
+        "money_rates": money_rates,
     }
     OUT_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8")
     for f in funds:
         po = f"配息 {f['payout']} (除息 {f['payout_ex_date']})" if f["has_payout"] else "無配息"
         print(f"[fetch-fund-data] OK  {f['name']}：淨值 {f['nav']} ({f['nav_date']})  {po}")
+    for c, m in money_rates.items():
+        print(f"[fetch-fund-data] OK  {c} 宣告利率 {m['rate']}% ({m['date']})")
     if errors:
         # 部分失敗：仍寫檔保留成功的基金，錯誤已進 stderr（排程 log），回 0 讓其正常提交
         print(f"[fetch-fund-data] 注意：{len(errors)} 檔失敗 → {'; '.join(errors)}", file=sys.stderr)
