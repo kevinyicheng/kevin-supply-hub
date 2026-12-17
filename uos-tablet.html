@@ -552,6 +552,7 @@ var FUNDS={
   JFP11:{code:'JFP11',name:'JFP11 摩根多重收益(對沖)',       type:'payout', nav:71.34,   payout:0.597,  navDate:'2026/11/12', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/39/JFP11'},
   MLE20:{code:'MLE20',name:'MLE20 貝萊德全球智慧數據入息',   type:'payout', nav:9.77,    payout:0.066,  navDate:'2026/11/13', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/27/MLE20'},
   SCP6 :{code:'SCP6', name:'SCP6 施羅德環球收益成長',        type:'payout', nav:133.4943,payout:1.1335, navDate:'2026/11/12', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/29/SCP6'},
+  ACE17:{code:'ACE17',name:'ACE17 聯博美國成長(總報酬月配)',  type:'payout', nav:63.65,   payout:0.8322, navDate:'2026/12/16', url:'https://invest.fubonlife.com.tw/funds/overview/WFUND/40/ACE17'},
   /* 累積型（不配息；用預設投報率年複利成長）*/
   SS009:{code:'SS009',name:'SS009 SPDR S&P 500 ETF',        type:'accum', url:'https://invest.fubonlife.com.tw/funds/overview/ETF/3/SS009'},
   DSE11:{code:'DSE11',name:'DSE11 安聯台灣科技',             type:'accum', url:'https://invest.fubonlife.com.tw/funds/overview/FUND/10/DSE11'},
@@ -559,7 +560,7 @@ var FUNDS={
   /* 貨幣帳戶（不配息、報酬率鎖定 0；資金放置、僅被保險成本扣除）*/
   NT02 :{code:'NT02', name:'NT02 新臺幣貨幣帳戶',           type:'money'}
 };
-var FUND_POOL=['DSP5','JFP11','MLE20','SCP6','SS009','DSE11','NGE3','NT02'];
+var FUND_POOL=['DSP5','JFP11','MLE20','SCP6','ACE17','SS009','DSE11','NGE3','NT02'];
 function isAccum(code){return FUNDS[code]&&FUNDS[code].type==='accum';}
 function isMoney(code){return FUNDS[code]&&FUNDS[code].type==='money';}
 function fundMonthlyRate(code){var f=FUNDS[code];return (f&&f.type==='payout'&&f.nav)?f.payout/f.nav:0;} // 月配息率（累積型回0）
