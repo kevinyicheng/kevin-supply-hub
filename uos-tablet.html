@@ -456,7 +456,7 @@ table.pa-proj tr.ms td{background:var(--brand-bg);color:var(--brand-dark);font-w
     <div class="slide"><div class="card">
       <div class="section-label">③ 基金配置</div>
       <div class="field">
-        <div class="field-label">投資標的 <span class="hint">最多 3 檔 · 合計 100%</span><span class="alloc-sum" id="alloc-sum">0%</span></div>
+        <div class="field-label">投資標的 <span class="hint">最多 3 檔 · 每檔≥5% · 合計 100%</span><span class="alloc-sum" id="alloc-sum">0%</span></div>
         <div id="fundSlots"></div>
         <div class="alloc-rates" id="alloc-rates"></div>
         <div class="alloc-err" id="alloc-err"></div>
@@ -727,6 +727,8 @@ function allocMsg(bl){
   var codes=bl.picks.map(function(a){return a.code;});
   if(codes.length!==new Set(codes).size)return '同一檔基金請勿重複選取';
   if(bl.picks.length===0)return '請至少選擇一檔投資標的';
+  var low=bl.picks.filter(function(a){return a.pct<5;});
+  if(low.length)return '每檔投資標的配置不得低於 5%（'+low.map(function(a){return a.code+' '+a.pct+'%';}).join('、')+'）';
   if(bl.sum!==100)return '投資標的配置合計須等於 100%（目前 '+bl.sum+'%）';
   return '';
 }
